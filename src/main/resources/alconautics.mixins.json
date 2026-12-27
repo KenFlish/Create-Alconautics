@@ -7,14 +7,19 @@
     "TankMixin",
     "BoilerMixin",
     "WhistleMixin",
-    "IntoxicationMixin",
+    "TowerWhistleBlockMixin",
     "DryConnectionMixin",
+    "DryVapourNetworkMixin",
     "VapourCloudMixin",
     "TinctureRecipeMixin",
-    "TinctureBarrelMixin"
+    "VanillaBarrelMixin",
+    "TinctureEmptyingMixin",
+    "CreativeTabBannerRowMixin"
   ],
   "client": [
-    "TankRendererMixin"
+    "TankRendererMixin",
+    "PipeSteamMixin",
+    "CreativeTabBannerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

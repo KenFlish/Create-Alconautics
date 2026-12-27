@@ -16,10 +16,12 @@ public final class SizeEffects {
         if (!(event.getEntity() instanceof LivingEntity e)) return;
         if(e.level().isClientSide) return;
         BreweryCompat.tick(e);
+        Alcohol.tick(e);
         var grow=e.getEffect(Content.GROW); var shrink=e.getEffect(Content.SHRINK);
-        double target=grow!=null?(grow.getAmplifier()>0?2:1.5):shrink!=null?(shrink.getAmplifier()>0?.5:2d/3):1;
+        double target=grow!=null?(1.5+.5*Math.min(2,grow.getAmplifier())):shrink!=null?(2d/(3+Math.min(2,shrink.getAmplifier()))):1;
         var scale=e.getAttribute(Attributes.SCALE); if(scale==null) return;
         var old=scale.getModifier(SCALE);
+        if (grow==null && shrink==null && old==null) return;
         double current=old==null?1:1+old.amount();
         // Fixed maximum step gives a visible transition in both directions, also on expiry.
         target=current+Math.clamp(target-current,-1d/60,1d/60);

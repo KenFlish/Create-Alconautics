@@ -13,7 +13,7 @@ public final class VapourCloud {
         var cloud=new AreaEffectCloud(level,center.x,center.y,center.z);
         cloud.setRadius(radius);cloud.setDuration(duration);cloud.setRadiusPerTick(-radius/(duration*1.5f));
         cloud.setCustomName(Component.literal(NAME));cloud.setCustomNameVisible(false);
-        BreweryCompat.drunkEffect().ifPresent(effect -> cloud.addEffect(new MobEffectInstance(effect,600,0)));
+        cloud.addEffect(new MobEffectInstance(Content.DRUNK,100,0));
         level.addFreshEntity(cloud);
     }
     public static void burstBottle(ServerLevel level,Vec3 center) {

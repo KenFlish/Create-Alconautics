@@ -3,7 +3,7 @@
   "ingredients": [
     {
       "type": "neoforge:tag",
-      "tag": "alconautics:moonshine",
+      "tag": "alconautics:moonshine_quality_1",
       "amount": 250
     },
     {

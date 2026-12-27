@@ -1,0 +1,110 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "top": "false",
+        "bottom": "false"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_shell_middle"
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "true"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_shell_bottom"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "false"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_shell_top"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "true"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_shell_single"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "false",
+        "width": "2|3"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_bands_top"
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "false",
+        "width": "2|3"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_bands_middle"
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "true",
+        "width": "2|3"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_bands_bottom"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "true",
+        "width": "2|3"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_bands"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "false",
+        "width": "1"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_bands_narrow_top"
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "true",
+        "width": "1"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_bands_narrow_bottom"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "true",
+        "width": "1"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_bands_narrow_single"
+      }
+    }
+  ]
+}

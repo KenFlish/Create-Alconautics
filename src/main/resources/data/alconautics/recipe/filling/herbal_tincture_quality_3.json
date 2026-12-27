@@ -1,0 +1,23 @@
+{
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "type": "neoforge:single",
+      "fluid": "alconautics:herbal_tincture_quality_3",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "id": "alconautics:herbal_tincture",
+      "components": {
+        "minecraft:custom_data": {
+          "alconautics.tincture_quality": 3
+        }
+      }
+    }
+  ]
+}

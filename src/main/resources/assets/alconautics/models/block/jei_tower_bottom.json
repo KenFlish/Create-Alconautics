@@ -1,0 +1,6 @@
+{
+  "parent": "alconautics:block/distillation_tank_shell_bottom",
+  "textures": {
+    "1": "alconautics:block/jei_tower_bottom"
+  }
+}

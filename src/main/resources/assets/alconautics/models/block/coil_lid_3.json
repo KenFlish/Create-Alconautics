@@ -1,0 +1,31 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "lid": "alconautics:block/coil_lid_2x2"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        16,
+        0
+      ],
+      "to": [
+        16,
+        16.02,
+        15
+      ],
+      "faces": {
+        "up": {
+          "texture": "#lid",
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

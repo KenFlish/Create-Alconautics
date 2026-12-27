@@ -12,7 +12,12 @@
   ],
   "results": [
     {
-      "id": "alconautics:dandelion_tincture"
+      "id": "alconautics:dandelion_tincture",
+      "components": {
+        "minecraft:custom_data": {
+          "alconautics.tincture_quality": 1
+        }
+      }
     }
   ]
 }

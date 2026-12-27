@@ -49,7 +49,7 @@ public final class TinctureClientCheck {
         }
         ticks++;
         if(ticks==70) {
-            for(var name:TinctureGeometry.MODELS) require(mc.getModelManager().getModel(ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(Alconautics.ID,"block/"+name)))!=mc.getModelManager().getMissingModel(),"Missing model "+name);
+            for(var name:java.util.List.of("dandelion_tincture_bottle","berry_tincture_bottle")) require(mc.getModelManager().getModel(ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(Alconautics.ID,"block/"+name)))!=mc.getModelManager().getMissingModel(),"Missing model "+name);
             for(int i=0;i<6;i++) {
                 require(mc.level.getBlockEntity(pos(i)) instanceof BottleBE,"Missing tincture packet "+i);
                 var be=(BottleBE)mc.level.getBlockEntity(pos(i));require(TinctureGeometry.layout(be.getInventory())==i,"Incorrect layout packet "+i);
@@ -75,9 +75,46 @@ public final class TinctureClientCheck {
         }
         if(ticks>=110 && ticks<170) mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,net.minecraft.world.phys.Vec3.atCenterOf(pos(2)));
         if(ticks==160) screenshot("overlay");
+        if(ticks==211 && net.neoforged.fml.ModList.get().isLoaded("vinery")) {
+            mc.getSingleplayerServer().execute(() -> {
+                var server=mc.getSingleplayerServer();
+                var level=server.overworld();
+                var racks=net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+                var large=(net.satisfy.foundation.storage.StorageBlock)racks.get(ResourceLocation.parse("vinery:oak_wine_rack_mid"));
+                var small=(net.satisfy.foundation.storage.StorageBlock)racks.get(ResourceLocation.parse("vinery:oak_wine_rack_small"));
+                var samples=java.util.List.of(
+                    Content.DRINKS.get(Drink.of(Drink.Kind.GRAIN,Drink.Variant.STRONG)).get().getDefaultInstance(),
+                    Content.TINCTURE_ITEMS.get(Tincture.BERRY).get().getDefaultInstance());
+                for(int i=0;i<samples.size();i++) {
+                    var stack=samples.get(i);
+                    require(large.canInsertStack(stack) && !small.canInsertStack(stack),"Only the large rack may accept Alconautics bottles");
+                    var pos=new BlockPos(11+i,-59,-2);
+                    level.setBlockAndUpdate(pos,large.defaultBlockState().setValue(BottleBlock.FACING,Direction.SOUTH)
+                        .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN,true));
+                    var shelf=(net.satisfy.foundation.storage.StorageBlockEntity)level.getBlockEntity(pos);
+                    shelf.getInventory().set(0,stack);
+                    shelf.setChanged();
+                    level.sendBlockUpdated(pos,level.getBlockState(pos),level.getBlockState(pos),3);
+                }
+                server.getPlayerList().getPlayers().forEach(player -> player.teleportTo(12,-60,1.2));
+            });
+            mc.setScreen(null);
+            mc.options.hideGui=true;
+        }
+        if(ticks>220 && ticks<=245) {
+            mc.player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,new net.minecraft.world.phys.Vec3(12,-58.5,-1.5));
+        }
+        if(ticks==245) {
+            for(int i=0;i<2;i++) {
+                var shelf=(net.satisfy.foundation.storage.StorageBlockEntity)mc.level.getBlockEntity(new BlockPos(11+i,-59,-2));
+                require(!shelf.getInventory().getFirst().isEmpty(),"Rack bottle must sync to the client");
+            }
+            screenshot("large-racks-rc9");
+            mc.stop();
+        }
         if(ticks==170) mc.setScreen(new ItemPreview());
         if(ticks==190) screenshot("item-tooltip");
-        if(ticks==210) { System.out.println("ALCONAUTICS_TINCTURE_CHECK: updated grouped models, 2D inventory icons, Vinery overlay sections and aging tooltip passed");mc.stop(); }
+        if(ticks==210) { System.out.println("ALCONAUTICS_TINCTURE_CHECK: updated grouped models, 2D inventory icons, Vinery overlay sections and aging tooltip passed");if (!net.neoforged.fml.ModList.get().isLoaded("vinery")) mc.stop(); }
     }
     private static void screenshot(String suffix) {
         var mc=Minecraft.getInstance();Screenshot.grab(mc.gameDirectory,"alconautics-0.1.12-"+suffix+".png",mc.getMainRenderTarget(),message -> System.out.println(message.getString()));

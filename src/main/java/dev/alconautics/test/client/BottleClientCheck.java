@@ -57,8 +57,8 @@ public final class BottleClientCheck {
         if(ticks==80) {
             require(mc.level.getBlockEntity(POS) instanceof BottleBE,"Bottle packet missing");
             require(!((BottleBE)mc.level.getBlockEntity(POS)).getInventory().getFirst().isEmpty(),"Single inventory not synchronized");
-            for(var id:new net.minecraft.client.resources.model.ModelResourceLocation[]{BottleRenderer.SINGLE,BottleRenderer.FIRST,BottleRenderer.SECOND})
-                require(mc.getModelManager().getModel(id)!=mc.getModelManager().getMissingModel(),"Missing bottle model: "+id);
+            var model=mc.getModelManager().getModel(BottleRenderer.SINGLE);
+            require(model!=mc.getModelManager().getMissingModel(),"Missing bottle model: "+BottleRenderer.SINGLE);
             screenshot("single");
         }
         if(ticks==90) mc.getSingleplayerServer().execute(() -> ((BottleBE)mc.getSingleplayerServer().overworld().getBlockEntity(POS)).addBottle(Content.DRINKS.get(new Drink(Drink.Kind.FRUIT,Drink.Variant.STRONG)).get().getDefaultInstance()));
@@ -74,12 +74,12 @@ public final class BottleClientCheck {
         if(ticks==140) {
             var hit=new BlockHitResult(Vec3.atCenterOf(POS),Direction.SOUTH,POS,false);
             require(!new BottleInfo().describe(mc.level,POS,mc.level.getBlockState(POS),hit).isEmpty(),"Native overlay missing");
-            var create=com.simibubi.create.AllCreativeModeTabs.BASE_CREATIVE_TAB.get();
-            var brewery=net.satisfy.brewery.core.registry.TabRegistry.BREWERY_TAB.get();
+            var machinesTab=com.simibubi.create.AllCreativeModeTabs.BASE_CREATIVE_TAB.get();
+            var drinksTab=net.satisfy.brewery.core.registry.TabRegistry.BREWERY_TAB.get();
             net.minecraft.world.item.CreativeModeTabs.tryRebuildTabContents(mc.level.enabledFeatures(),true,mc.level.registryAccess());
             require(mc.getMobEffectTextures().get(Content.COURAGE).contents().name().toString().equals("alconautics:courage"),"Courage effect icon missing");
-            require(create.contains(Content.HEAD_ITEM.get().getDefaultInstance()) && create.contains(Content.DRY_ITEM.get().getDefaultInstance()),"Machines missing from Create tab");
-            Content.DRINKS.forEach((drink,item) -> require(brewery.contains(item.get().getDefaultInstance())==(drink.variant()==Drink.Variant.NORMAL),"Wrong Brewery drink tab entry: "+drink));
+            require(machinesTab.contains(Content.CONTROLLER.get().getDefaultInstance()) && machinesTab.contains(Content.DRY_ITEM.get().getDefaultInstance()),"Machines missing from Create tab");
+            Content.TINCTURE_ITEMS.values().forEach(item -> require(drinksTab.contains(item.get().getDefaultInstance()),"Tincture missing from Brewery tab"));
             screenshot("pair");
         }
         if(ticks==150) mc.getSingleplayerServer().execute(() -> ((BottleBE)mc.getSingleplayerServer().overworld().getBlockEntity(POS)).takeBottle(0));

@@ -27,5 +27,11 @@
       "id": "alconautics:grain_mash",
       "amount": 1000
     }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:item_exists",
+      "item": "farm_and_charm:yeast"
+    }
   ]
 }

@@ -1,122 +1,172 @@
 package dev.alconautics.client;
 
-import dev.alconautics.*;
-import com.simibubi.create.AllBlocks;
+import com.simibubi.create.content.fluids.tank.FluidTankBlock;
 import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
+import com.simibubi.create.content.kinetics.mixer.MechanicalMixerBlockEntity;
+import com.simibubi.create.content.processing.basin.BasinBlockEntity;
 import com.simibubi.create.content.processing.burner.BlazeBurnerBlock;
+import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
+import dev.alconautics.*;
 import net.createmod.catnip.math.Pointing;
+import net.createmod.ponder.api.PonderPalette;
 import net.createmod.ponder.api.registration.*;
 import net.createmod.ponder.api.scene.*;
-import net.minecraft.core.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.*;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.fluids.FluidStack;
 
-/** Tutorials built around the two structures supplied by the author. */
 public final class AlconauticsPonder implements PonderPlugin {
+    private static final BlockPos BURNER = new BlockPos(1,1,3);
+    private static final BlockPos BASE = BURNER.above(), TOP = BASE.above();
+    private static final BlockPos MASH_INLET = BASE.west();
+    private static final BlockPos STEAM_PUMP = new BlockPos(2,3,3);
+    private static final BlockPos WHISTLE = TOP.north();
+    private static final BlockPos DRY = new BlockPos(3,3,3);
+    private static final BlockPos COIL = new BlockPos(5,1,3);
+    private static final BlockPos COIL_INLET = COIL.above(2);
+    private static final BlockPos OUTLET = COIL.east();
+
     @Override public String getModId() { return Alconautics.ID; }
+
     @Override public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
-        for(String block:new String[]{"distillation_head","condenser_base"})
-            helper.addStoryBoard(id(block),"apparatus",AlconauticsPonder::apparatus);
-        helper.addStoryBoard(id("distillation_head"),"mash_and_dry_chamber",AlconauticsPonder::mash);
-        helper.addStoryBoard(id("dry_chamber"),"mash_and_dry_chamber",AlconauticsPonder::mash);
-    }
-    private static ResourceLocation id(String path) { return ResourceLocation.fromNamespaceAndPath(Alconautics.ID,path); }
-    private static void text(SceneBuilder s,SceneBuildingUtil u,String message,int x,int y,int z,ItemStack... icons) {
-        var caption=s.overlay().showText(80).text(message);
-        if(x<0) caption.independent();
-        else caption.pointAt(u.vector().centerOf(x,y,z)).placeNearTarget();
-        // Create's standard item-only input bubbles, aligned along the screen-facing diagonal.
-        // Two blocks between anchors keep their native 1.5x item renderings apart.
-        for(int i=0;i<icons.length;i++) {
-            double offset=2*i-1;
-            s.overlay().showControls(u.vector().of(offset,.5,offset),Pointing.DOWN,80).withItem(icons[i]);
+        for (var component : new ResourceLocation[]{Content.CONTROLLER.getId(), Content.COIL_ITEM.getId(), Content.DRY_ITEM.getId()}) {
+            helper.addStoryBoard(component, "first_moonshine", AlconauticsPonder::distillation);
+            helper.addStoryBoard(component, "moonshine_quality", AlconauticsPonder::quality).orderAfter("first_moonshine");
+            helper.addStoryBoard(component,net.neoforged.fml.ModList.get().isLoaded("brewery") ? "tincture_aging_brewery" : "tincture_aging", AlconauticsPonder::tinctures).orderAfter("moonshine_quality");
         }
-        s.idle(90);
     }
-    private static void item(SceneBuilder s,SceneBuildingUtil u,ItemStack item,int x,int y,int z) {
-        // An ingredient icon is not an instruction to use that item on the tank.
-        s.overlay().showControls(u.vector().topOf(x,y,z),Pointing.DOWN,70).withItem(item);
+
+    private static void start(SceneBuilder s, String id, String title) {
+        s.title(id, title);
+        s.configureBasePlate(0,0,7);
+        s.scaleSceneView(.81f);
+        s.removeShadow();
+        s.showBasePlate();
+        s.idle(12);
     }
-    private static void use(SceneBuilder s,SceneBuildingUtil u,ItemStack item,int x,int y,int z) {
-        s.overlay().showControls(u.vector().topOf(x,y,z),Pointing.DOWN,70).rightClick().withItem(item);
+
+    private static void show(SceneBuilder s, SceneBuildingUtil u, Direction from, BlockPos... positions) {
+        for (var position : positions) s.world().showSection(u.select().position(position), from);
     }
-    private static void fill(SceneBuilder s,SceneBuildingUtil u,int x,int y,int z,Drink.Kind kind) {
-        // Use scene-local coordinates; saved world controller positions are stripped on import.
-        var base=new BlockPos(x,y,z);
-        s.world().modifyBlockEntityNBT(u.select().position(base),FluidTankBlockEntity.class,tag -> {
-            tag.putInt("Size",1);tag.putInt("Height",2);tag.put("LastKnownPos",net.minecraft.nbt.NbtUtils.writeBlockPos(base));tag.remove("Controller");
-            tag.put("TankContent",Content.MASH.get(kind).stack(8000).save(s.world().getHolderLookupProvider()));
+
+    private static void caption(SceneBuilder s, SceneBuildingUtil u, BlockPos target, String message, int ticks) {
+        s.overlay().showOutline(PonderPalette.WHITE,target,u.select().position(target),ticks);
+        s.overlay().showText(ticks).text(message).pointAt(u.vector().topOf(target));
+        s.idle(ticks+8);
+    }
+
+    private static void icon(SceneBuilder s, BlockPos target, ItemStack stack, boolean click) {
+        var controls=s.overlay().showControls(Vec3.atCenterOf(target).add(0,.7,0), Pointing.DOWN, 44).withItem(stack);
+        if (click) controls.rightClick();
+    }
+
+    private static void tower(SceneBuilder s, FluidStack mash) {
+        s.world().modifyBlockEntity(BASE, TowerBE.class, part -> part.assemble(TOP,BASE,1,2,16000,FluidStack.EMPTY));
+        s.world().modifyBlockEntity(TOP, TowerBE.class, part -> {
+            part.assemble(TOP,BASE,1,2,16000,mash.copy());
+            if (!mash.isEmpty()) {
+                part.heat=1;
+                part.operating=true;
+                part.whistle=true;
+                part.status="running";
+            }
         });
-        s.world().modifyBlockEntityNBT(u.select().position(base.above()),FluidTankBlockEntity.class,tag -> {
-            tag.put("Controller",net.minecraft.nbt.NbtUtils.writeBlockPos(base));tag.put("LastKnownPos",net.minecraft.nbt.NbtUtils.writeBlockPos(base.above()));
-        });
-        s.world().modifyBlockEntity(base,FluidTankBlockEntity.class,tank -> {
-            tank.setWidth(1);tank.setHeight(2);tank.applyFluidTankSize(2);
-            tank.getTankInventory().setFluid(Content.MASH.get(kind).stack(8000));
-        });
     }
-    private static void heat(SceneBuilder s,BlockPos pos,boolean strong) {
-        s.world().modifyBlock(pos,b -> b.setValue(BlazeBurnerBlock.HEAT_LEVEL,strong?BlazeBurnerBlock.HeatLevel.SEETHING:BlazeBurnerBlock.HeatLevel.KINDLED),false);
-        s.world().modifyBlockEntity(pos.above(3),HeadBE.class,head -> {
-            head.heat=strong?2:1;head.operating=true;head.whistle=true;head.status="running";
-        });
+
+    private static void lit(SceneBuilder s) {
+        s.world().modifyBlock(BURNER, state -> state.setValue(BlazeBurnerBlock.HEAT_LEVEL, BlazeBurnerBlock.HeatLevel.KINDLED), false);
+        tower(s,Content.MASH.get(Drink.Kind.GRAIN).stack(1000));
     }
-    private static void apparatus(SceneBuilder s,SceneBuildingUtil u) {
-        s.title("apparatus","Distillation and cooling");
-        s.configureBasePlate(0,0,5);s.scaleSceneView(.75f);s.setSceneOffsetY(-1);s.showBasePlate();s.idle(10);
-        s.world().showSection(u.select().fromTo(2,1,3,2,3,3),Direction.DOWN);s.idle(20);
-        // Stage 1: assemble the boiler. No tiny introductory chapter on the timeline.
-        s.world().showSection(u.select().position(2,4,3),Direction.DOWN);s.idle(10);
-        s.world().modifyBlock(new BlockPos(2,1,3),b -> b.setValue(BlazeBurnerBlock.HEAT_LEVEL,BlazeBurnerBlock.HeatLevel.SMOULDERING),false);
-        s.world().modifyBlocks(u.select().fromTo(3,2,1,3,4,1),b -> b.setValue(BlockStateProperties.WATERLOGGED,false),false);
-        text(s,u,"Place a Distillation Head on a tank above a Blaze Burner.",2,4,3);
-        var whistle=new BlockPos(1,3,3);
-        s.world().setBlock(whistle,AllBlocks.STEAM_WHISTLE.getDefaultState().setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.EAST).setValue(com.simibubi.create.content.decoration.steamWhistle.WhistleBlock.WALL,true),false);
-        s.world().showSection(u.select().position(whistle),Direction.EAST);
-        fill(s,u,2,2,3,Drink.Kind.SUGAR);
-        text(s,u,"Pump mash into the tank. Add a Steam Whistle to prevent a pressure explosion.",1,3,3);
-        // Stage 2: connect and waterlog the cooling pipes.
-        s.addKeyframe();s.world().showSection(u.select().fromTo(0,1,0,4,6,2),Direction.DOWN);
-        s.world().showSection(u.select().fromTo(2,5,3,2,6,3),Direction.DOWN);s.idle(20);
-        text(s,u,"Connect the head to the top of the condenser with pipes. The head pumps the vapour.",3,1,1);
-        use(s,u,new ItemStack(Items.WATER_BUCKET),3,2,1);
-        s.world().modifyBlocks(u.select().fromTo(3,2,1,3,4,1),b -> b.setValue(BlockStateProperties.WATERLOGGED,true),false);
-        text(s,u,"Waterlog at least two connected pipes above the condenser. Water stays outside the pipes.",3,3,1);
-        // Stage 3: supply coolant through the actual block interaction.
-        s.addKeyframe();use(s,u,new ItemStack(Items.ICE),3,1,1);
-        s.world().modifyBlockEntity(new BlockPos(3,1,1),CoolerBE.class,c -> c.items.setStackInSlot(0,new ItemStack(Items.ICE)));
-        text(s,u,"Right-click the condenser with snow or ice to supply cooling.",3,1,1);
-        // Stage 4: run and collect. Both rates belong to this same stage.
-        s.addKeyframe();heat(s,new BlockPos(2,1,3),false);
-        text(s,u,"Heat the burner: 100 mB every 20 seconds, or every 13 seconds when superheated.",2,1,3);
-        heat(s,new BlockPos(2,1,3),true);
-        s.world().modifyBlockEntity(new BlockPos(3,1,1),CoolerBE.class,c -> c.output.setFluid(Content.SPIRITS.get(new Drink(Drink.Kind.SUGAR,Drink.Variant.NORMAL)).stack(500)));
-        use(s,u,new ItemStack(Items.GLASS_BOTTLE),3,1,1);
-        text(s,u,"Collect with glass bottles, or pump moonshine out through the sides or bottom.",3,1,1);
+
+    private static ItemStack moonshine(Drink.Variant variant) {
+        return Content.DRINKS.get(Drink.of(Drink.Kind.GRAIN, variant)).get().getDefaultInstance();
+    }
+
+    private static void distillation(SceneBuilder s, SceneBuildingUtil u) {
+        var create = new CreateSceneBuilder(s);
+        start(s,"first_moonshine","1. First moonshine");
+        s.world().modifyBlockEntity(BASE,FluidTankBlockEntity.class,tank -> tank.setHeight(2));
+        s.world().modifyBlockEntity(TOP,FluidTankBlockEntity.class,tank -> tank.setController(BASE));
+        s.world().showSection(u.select().fromTo(BURNER,TOP),Direction.DOWN);
+        s.idle(14);
+        icon(s,TOP,Content.CONTROLLER.get().getDefaultInstance(),true);
+        s.idle(20);
+        var state = Content.TOWER.get().defaultBlockState().setValue(MachineBlock.FACING,Direction.EAST);
+        s.world().setBlock(BASE,state.setValue(FluidTankBlock.BOTTOM,true),true);
+        s.world().setBlock(TOP,state.setValue(FluidTankBlock.TOP,true).setValue(TowerBlock.CONTROLLER,true),true);
+        tower(s,FluidStack.EMPTY);
+        caption(s,u,TOP,"Use the copper controller on a Fluid Tank at least two blocks tall above a Blaze Burner.",84);
+
+        s.addKeyframe();
+        show(s,u,Direction.NORTH,WHISTLE);
+        s.idle(12);
+        icon(s,MASH_INLET,Content.MASH.get(Drink.Kind.GRAIN).bucket.get().getDefaultInstance(),true);
+        lit(s);
+        s.effects().indicateSuccess(BASE);
+        caption(s,u,BASE,"Fill the lowest tank with mash and light the burner. The Steam Whistle vents excess pressure.",92);
+
+        s.addKeyframe();
+        s.world().showSection(u.select().fromTo(COIL,COIL_INLET),Direction.DOWN);
+        s.idle(12);
+        s.world().showSection(u.select().fromTo(STEAM_PUMP,COIL_INLET.west()),Direction.WEST);
+        create.world().setKineticSpeed(u.select().position(STEAM_PUMP),32);
+        caption(s,u,DRY,"Pump vapour from the upper tank through the dry chamber into the coil's upper port. Leave the chamber empty for ordinary moonshine.",108);
+
+        s.addKeyframe();
+        show(s,u,Direction.EAST,OUTLET);
+        s.world().modifyBlockEntity(COIL,CoilBE.class,coil ->
+            coil.output.setFluid(Content.SPIRITS.get(Drink.of(Drink.Kind.GRAIN,Drink.Variant.NORMAL)).stack(500)));
+        icon(s,COIL,new ItemStack(Items.GLASS_BOTTLE),true);
+        s.effects().indicateSuccess(OUTLET);
+        caption(s,u,COIL,"Build the coil two blocks high. Bottle the moonshine here or pump it from the lower port on the opposite side.",94);
         s.markAsFinished();
     }
-    private static void mash(SceneBuilder s,SceneBuildingUtil u) {
-        s.title("mash_and_dry_chamber","Mash and herbs");
-        s.configureBasePlate(0,0,5);s.scaleSceneView(.75f);s.setSceneOffsetY(-1);s.showBasePlate();
-        s.rotateCameraY(90);
-        s.world().showSection(u.select().fromTo(0,1,0,4,6,4).substract(u.select().position(1,4,3)),Direction.DOWN);s.idle(20);
-        fill(s,u,1,2,1,Drink.Kind.SUGAR);
-        // Stage 1: recipe information is independent, never a click hint on a tank.
-        text(s,u,"Mix 1000 mB water, yeast and 4 ingredients in a Basin with a Mechanical Mixer.",-1,0,0);
-        text(s,u,"Use sugar, fruit, vegetables or grain. Grain mash accepts wheat, oat or barley.",-1,0,0,
-            new ItemStack(Items.SUGAR),new ItemStack(Items.APPLE),new ItemStack(Items.POTATO),new ItemStack(Items.WHEAT));
-        // Stage 2: attach the modifier to the existing route.
-        s.addKeyframe();s.world().showSection(u.select().position(1,4,3),Direction.UP);s.idle(15);
-        text(s,u,"Attach a Dry Chamber underneath a pipe between the head and the condenser.",1,4,3);
-        // Stage 3: demonstrate both mutually exclusive herbs without splitting the alternatives.
-        s.addKeyframe();use(s,u,new ItemStack(Herbs.ribwort()),1,4,3);
-        s.world().modifyBlockEntity(new BlockPos(1,4,3),DryBE.class,d -> d.items.setStackInSlot(0,new ItemStack(Herbs.ribwort())));
-        text(s,u,"Insert ribwort for a longer effect, or nettle for a stronger one.",1,4,3);
-        // Show the alternative; right-click cannot replace an occupied herb slot.
-        item(s,u,new ItemStack(Herbs.nettle()),1,4,3);
-        s.world().modifyBlockEntity(new BlockPos(1,4,3),DryBE.class,d -> d.items.setStackInSlot(0,new ItemStack(Herbs.nettle())));
-        text(s,u,"One herb treats 1000 mB. The modifiers cannot be combined.",1,4,3);
+
+    private static void quality(SceneBuilder s, SceneBuildingUtil u) {
+        var create = new CreateSceneBuilder(s);
+        start(s,"moonshine_quality","2. Moonshine quality");
+        s.world().showSection(u.select().fromTo(1,1,2,6,3,3),Direction.DOWN);
+        lit(s);
+        create.world().setKineticSpeed(u.select().position(STEAM_PUMP),32);
+        icon(s,DRY,new ItemStack(Herbs.ribwort()),true);
+        s.world().modifyBlockEntity(DRY,DryBE.class,chamber -> chamber.items.setStackInSlot(0,new ItemStack(Herbs.ribwort())));
+        caption(s,u,DRY,"Put herbs in the dry chamber. As vapour passes through before cooling, its quality improves by one level.",102);
+        s.addKeyframe();
+        s.world().modifyBlockEntity(COIL,CoilBE.class,coil ->
+            coil.output.setFluid(Content.SPIRITS.get(Drink.of(Drink.Kind.GRAIN,Drink.Variant.LONG)).stack(500)));
+        icon(s,COIL,moonshine(Drink.Variant.LONG),false);
+        caption(s,u,COIL,"Bottle the result to see its quality. One herb treats up to 1,000 mB.",80);
+
+        s.markAsFinished();
+    }
+
+    private static void tinctures(SceneBuilder s, SceneBuildingUtil u) {
+        var create = new CreateSceneBuilder(s);
+        start(s,"tincture_aging","3. Aging and tinctures");
+        BlockPos barrel = new BlockPos(5,1,2);
+        s.world().showSection(u.select().fromTo(4,1,2,5,2,3),Direction.DOWN);
+        s.idle(17);
+        icon(s,barrel,moonshine(Drink.Variant.LONG),true);
+        caption(s,u,barrel,"Age quality II moonshine in a barrel for one day to get quality III.",86);
+        icon(s,barrel,moonshine(Drink.Variant.AGED),false);
+        s.idle(46);
+        s.addKeyframe();
+        BlockPos basin = new BlockPos(1,1,3);
+        BlockPos mixer = basin.above(2);
+        show(s,u,Direction.DOWN,basin,mixer,mixer.south());
+        create.world().setKineticSpeed(u.select().fromTo(mixer,mixer.south()),32);
+        s.world().modifyBlockEntity(basin,BasinBlockEntity.class,b -> b.inputInventory.setStackInSlot(0,new ItemStack(Items.DANDELION,4)));
+        s.world().modifyBlockEntity(mixer,MechanicalMixerBlockEntity.class,MechanicalMixerBlockEntity::startProcessingBasin);
+        var bottle=Content.TINCTURE_ITEMS.get(Tincture.DANDELION).get().getDefaultInstance();
+        icon(s,basin,bottle,false);
+        caption(s,u,basin,"Mix and bottle a tincture. The moonshine sets its effect level.",82);
+        s.addKeyframe();
+        icon(s,barrel,bottle,true);
+        caption(s,u,barrel,"Age the bottled tincture to make its effect last longer.",78);
         s.markAsFinished();
     }
 }

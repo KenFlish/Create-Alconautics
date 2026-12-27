@@ -1,0 +1,15 @@
+{
+  "parent": "alconautics:root",
+  "criteria": {
+    "complete": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "alconautics:distillation_controller"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -16,7 +16,7 @@ import net.minecraft.world.phys.shapes.*;
 
 public class BottleBlock extends Block implements EntityBlock {
     /** Retained to migrate bottles placed by releases up to 0.1.5. */
-    public static final IntegerProperty DRINK=IntegerProperty.create("drink",0,9);
+    public static final IntegerProperty DRINK=IntegerProperty.create("drink",0,Drink.ALL.size()-1);
     public static final IntegerProperty COUNT=IntegerProperty.create("bottles",1,3);
     public static final DirectionProperty FACING=BlockStateProperties.HORIZONTAL_FACING;
     public BottleBlock(Properties props) { super(props);registerDefaultState(stateDefinition.any().setValue(DRINK,0).setValue(COUNT,1).setValue(FACING,Direction.NORTH)); }

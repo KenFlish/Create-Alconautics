@@ -12,7 +12,12 @@
   ],
   "results": [
     {
-      "id": "alconautics:berry_tincture"
+      "id": "alconautics:berry_tincture",
+      "components": {
+        "minecraft:custom_data": {
+          "alconautics.tincture_quality": 1
+        }
+      }
     }
   ]
 }

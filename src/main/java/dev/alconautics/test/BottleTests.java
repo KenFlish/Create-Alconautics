@@ -107,6 +107,7 @@ public final class BottleTests {
     }
     @GameTest(template="empty",timeoutTicks=20)
     public static void pickle_is_food_and_lowers_one_level(GameTestHelper h) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("brewery")) { h.succeed(); return; }
         var player=h.makeMockPlayer(GameType.SURVIVAL);player.getFoodData().setFoodLevel(20);
         var stack=new ItemStack(Items.SEA_PICKLE,2);player.setItemInHand(InteractionHand.MAIN_HAND,stack);
         var effect=BreweryCompat.drunkEffect().orElseThrow();player.addEffect(new MobEffectInstance(effect,875,2));
@@ -146,17 +147,17 @@ public final class BottleTests {
         float attack=(float)player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
         var stack=bottle(Drink.Kind.GRAIN,Drink.Variant.STRONG);
         stack.finishUsingItem(h.getLevel(),player);
-        h.assertTrue(player.hasEffect(Content.COURAGE) && player.getEffect(Content.COURAGE).getAmplifier()==1,"Grain drink must grant courage II");
-        h.assertTrue(player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)==attack+6,"Courage strength incorrect");
-        h.assertTrue(player.getAbsorptionAmount()==8,"Courage II must grant four absorption hearts");
+        h.assertTrue(player.hasEffect(Content.COURAGE) && player.getEffect(Content.COURAGE).getAmplifier()==0 && player.getEffect(Content.COURAGE).getDuration()==Drink.Variant.STRONG.ticks(),"Quality II must extend Courage I");
+        h.assertTrue(player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)==attack+3,"Courage strength incorrect");
+        h.assertTrue(player.getAbsorptionAmount()==4,"Courage I must grant two absorption hearts");
         var speed=new net.neoforged.neoforge.event.entity.player.PlayerEvent.BreakSpeed(player,Blocks.STONE.defaultBlockState(),10,POS);
-        CourageEffect.mining(speed);h.assertTrue(Math.abs(speed.getNewSpeed()-14)<.001,"Courage II haste incorrect");
+        CourageEffect.mining(speed);h.assertTrue(Math.abs(speed.getNewSpeed()-12)<.001,"Courage I haste incorrect");
         player.removeEffect(Content.COURAGE);
         h.assertTrue(player.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE)==attack && player.getAbsorptionAmount()==0,"Courage attributes must be removed cleanly");
         h.setBlock(POS,Content.DRY.get());DryBE dry=h.getBlockEntity(POS);
         h.assertTrue(!dry.items.isItemValid(0,new ItemStack(Items.REDSTONE)) && !dry.items.isItemValid(0,new ItemStack(Items.GLOWSTONE_DUST)),"Mineral modifiers must be rejected");
-        dry.items.setStackInSlot(0,new ItemStack(Herbs.ribwort()));h.assertTrue(dry.variant()==Drink.Variant.LONG,"Ribwort must extend duration");
-        dry.items.setStackInSlot(0,new ItemStack(Herbs.nettle()));h.assertTrue(dry.variant()==Drink.Variant.STRONG,"Nettle must strengthen effects");h.succeed();
+        dry.items.setStackInSlot(0,new ItemStack(Herbs.ribwort()));h.assertTrue(dry.variant()==Drink.Variant.LONG,"Ribwort must treat vapour");
+        dry.items.setStackInSlot(0,new ItemStack(Herbs.nettle()));h.assertTrue(dry.variant()==Drink.Variant.STRONG,"Nettle must treat vapour");h.succeed();
     }
     @GameTest(template="empty",timeoutTicks=200)
     public static void optional_sable_physical_drop(GameTestHelper h) {
@@ -165,6 +166,7 @@ public final class BottleTests {
     }
     @GameTest(template="empty",timeoutTicks=20)
     public static void pickle_floor_and_other_effects(GameTestHelper h) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("brewery")) { h.succeed(); return; }
         var player=h.makeMockPlayer(GameType.SURVIVAL);var effect=BreweryCompat.drunkEffect().orElseThrow();
         player.addEffect(new MobEffectInstance(effect,777,1));player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED,500,0));
         BreweryCompat.soberOneLevel(player);BreweryCompat.soberOneLevel(player);

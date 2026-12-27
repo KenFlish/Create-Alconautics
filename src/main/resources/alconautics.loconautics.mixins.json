@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.alconautics.mixin.loconautics",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "GaugeGroupMixin",
+    "GaugeMetricMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  },
+  "client": [
+    "GaugeCompatMixin"
+  ]
+}

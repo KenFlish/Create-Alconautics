@@ -20,13 +20,12 @@ public final class MoonshineItem extends Item {
     @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.DRINK; }
     @Override public ItemStack finishUsingItem(ItemStack stack,Level level,LivingEntity entity) {
         if (!level.isClientSide) {
-            if(drink.kind()!=Drink.Kind.VEGETABLE) {
-                var effect=drink.kind()==Drink.Kind.SUGAR?Content.GROW:drink.kind()==Drink.Kind.GRAIN?Content.COURAGE:Content.SHRINK;
-                if(drink.kind()!=Drink.Kind.GRAIN) entity.removeEffect(drink.kind()==Drink.Kind.SUGAR?Content.SHRINK:Content.GROW);
-                var current=entity.getEffect(effect);
-                if(current==null || current.getAmplifier()<=drink.variant().amplifier()) entity.addEffect(new MobEffectInstance(effect,drink.variant().ticks(),drink.variant().amplifier()));
-            }
-            BreweryCompat.drink(entity);
+            if (entity instanceof net.minecraft.server.level.ServerPlayer player)
+                net.minecraft.advancements.CriteriaTriggers.CONSUME_ITEM.trigger(player,stack);
+            var current=entity.getEffect(Content.COURAGE);
+            if (current==null || current.getAmplifier()==0)
+                entity.addEffect(new MobEffectInstance(Content.COURAGE,drink.variant().ticks(),0));
+            if (BreweryCompat.allowsDrunkenness(entity)) Alcohol.add(entity,2);
         }
         if(entity instanceof Player p && p.isCreative()) return stack;
         stack.shrink(1);
@@ -36,7 +35,7 @@ public final class MoonshineItem extends Item {
     }
     @Override public InteractionResult useOn(UseOnContext ctx) {
         var p=ctx.getPlayer();
-        if(p!=null && ctx.getLevel().getBlockState(ctx.getClickedPos()).is(Content.BOTTLE.get())) {
+        if(p!=null && ctx.getLevel().getBlockState(ctx.getClickedPos()).getBlock() instanceof BottleBlock) {
             var level=ctx.getLevel();var pos=ctx.getClickedPos();
             if(!BottleBlock.mayUse(level,pos,p,ctx.getClickedFace(),ctx.getItemInHand())) return InteractionResult.FAIL;
             if(!level.isClientSide && level.getBlockEntity(pos) instanceof BottleBE bottles && bottles.addBottle(ctx.getItemInHand())) {
@@ -53,7 +52,7 @@ public final class MoonshineItem extends Item {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
     @Override public void appendHoverText(ItemStack stack,TooltipContext ctx,List<Component> out,TooltipFlag flag) {
-        out.add(Component.translatable("drink_kind.alconautics."+drink.kind().id()).withStyle(net.minecraft.ChatFormatting.GRAY));
+        out.add(DrinkTooltip.quality("tooltip.alconautics.moonshine_quality",drink.variant().quality()));
         DrinkTooltip.append(drink,out::add,ctx.tickRate());
     }
 }

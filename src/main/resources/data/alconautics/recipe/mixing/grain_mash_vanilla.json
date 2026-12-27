@@ -1,0 +1,40 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "fluid": "minecraft:water",
+      "amount": 1000
+    },
+    {
+      "item": "minecraft:sugar"
+    },
+    {
+      "tag": "alconautics:grains"
+    },
+    {
+      "tag": "alconautics:grains"
+    },
+    {
+      "tag": "alconautics:grains"
+    },
+    {
+      "tag": "alconautics:grains"
+    }
+  ],
+  "results": [
+    {
+      "id": "alconautics:grain_mash",
+      "amount": 1000
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:item_exists",
+        "item": "farm_and_charm:yeast"
+      }
+    }
+  ]
+}

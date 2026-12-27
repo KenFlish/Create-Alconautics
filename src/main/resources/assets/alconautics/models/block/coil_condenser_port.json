@@ -1,0 +1,70 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pipe": "create:block/pipes",
+    "particle": "create:block/pipes"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        3,
+        -2
+      ],
+      "to": [
+        13,
+        13,
+        0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pipe",
+          "uv": [
+            11,
+            11,
+            16,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#pipe",
+          "uv": [
+            9.5,
+            11,
+            10.5,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#pipe",
+          "uv": [
+            9.5,
+            11,
+            10.5,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#pipe",
+          "uv": [
+            9.5,
+            11,
+            10.5,
+            16
+          ],
+          "rotation": 270
+        },
+        "down": {
+          "texture": "#pipe",
+          "uv": [
+            9.5,
+            11,
+            10.5,
+            16
+          ],
+          "rotation": 270
+        }
+      }
+    }
+  ]
+}

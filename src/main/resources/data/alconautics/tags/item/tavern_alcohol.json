@@ -1,0 +1,89 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "kaleidoscope_tavern:brandy",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:champagne",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:honey_wine",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:ice_wine",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:plum_wine",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:rum",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:sakura_wine",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:sweet_berry_wine",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:vodka",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:whiskey",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:wine",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:sherry",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:bloody_mary",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:carignan",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:godfather",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:grasshopper",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:mojito",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:riesling_dry_white",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:sauvignon_blanc_dry_white",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:screwdriver",
+      "required": false
+    },
+    {
+      "id": "kaleidoscope_tavern:white_lady",
+      "required": false
+    }
+  ]
+}

@@ -8,6 +8,9 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 @EventBusSubscriber(modid=Alconautics.ID)
 public final class PickleEating {
     @SubscribeEvent public static void finish(LivingEntityUseItemEvent.Finish event) {
-        if(!event.getEntity().level().isClientSide && event.getItem().is(Items.SEA_PICKLE)) BreweryCompat.soberOneLevel(event.getEntity());
+        if(!event.getEntity().level().isClientSide && event.getItem().is(Items.SEA_PICKLE)) {
+            BreweryCompat.soberOneLevel(event.getEntity());
+            Alcohol.sober(event.getEntity(),1);
+        }
     }
 }

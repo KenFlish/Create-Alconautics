@@ -4,38 +4,50 @@ import net.minecraft.core.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.satisfy.foundation.storage.StorageBlockEntity;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 
-/** Up to three real item stacks; Foundation supplies inventory packets and per-slot wobble. */
-public final class BottleBE extends StorageBlockEntity {
+/** Keeps the vanilla Items NBT format used by existing bottles. */
+public final class BottleBE extends BlockEntity {
     private boolean initialized;
-    public BottleBE(BlockPos pos,BlockState state) { super(Content.BOTTLE_BE.get(),pos,state,3); }
+    private final NonNullList<ItemStack> inventory=NonNullList.withSize(3,ItemStack.EMPTY);
+    private final long[] wobble={Long.MIN_VALUE,Long.MIN_VALUE,Long.MIN_VALUE};
+    public BottleBE(BlockPos pos,BlockState state) { super(Content.BOTTLE_BE.get(),pos,state); }
     @Override public void onLoad() { super.onLoad();ensureLegacy(); }
     private void ensureLegacy() {
         if(initialized || level==null || level.isClientSide) return;
         initialized=true;
-        super.getInventory().set(0,getBlockState().getBlock() instanceof TinctureBlock?Content.TINCTURE_ITEMS.get(Tincture.DANDELION).get().getDefaultInstance():Content.DRINKS.get(Drink.ALL.get(getBlockState().getValue(BottleBlock.DRINK))).get().getDefaultInstance());
+        inventory.set(0,getBlockState().getBlock() instanceof TinctureBlock?Content.TINCTURE_ITEMS.get(Tincture.DANDELION).get().getDefaultInstance():Content.DRINKS.get(Drink.ALL.get(getBlockState().getValue(BottleBlock.DRINK))).get().getDefaultInstance());
         refresh();
     }
-    @Override public NonNullList<ItemStack> getInventory() { ensureLegacy();return super.getInventory(); }
+    public NonNullList<ItemStack> getInventory() { ensureLegacy();return inventory; }
+    public void clearContent() { initialized=true;inventory.clear();setChanged(); }
+    public long getWobbleStart(int slot) { return wobble[slot]; }
+    public long getWobbleStart() { return Math.max(wobble[0],Math.max(wobble[1],wobble[2])); }
     public void placeFirst(ItemStack stack) {
-        initialized=true;java.util.Collections.fill(super.getInventory(),ItemStack.EMPTY);var copy=stack.copyWithCount(1);if(level!=null) TinctureAge.update(copy,level);super.getInventory().set(0,copy);refresh();
+        initialized=true;java.util.Collections.fill(inventory,ItemStack.EMPTY);var copy=stack.copyWithCount(1);if(level!=null) TinctureAge.update(copy,level);inventory.set(0,copy);refresh();
     }
     public boolean addBottle(ItemStack stack) {
         ensureLegacy();
-        var items=super.getInventory();boolean tinctures=getBlockState().getBlock() instanceof TinctureBlock;
+        var items=inventory;boolean tinctures=getBlockState().getBlock() instanceof TinctureBlock;
         if(tinctures) {
-            if(!(stack.getItem() instanceof TinctureItem next)) return false;
-            int units=next.kind==Tincture.DANDELION?2:3;
-            for(var item:items) if(item.getItem() instanceof TinctureItem old) units+=old.kind==Tincture.DANDELION?2:3;
+            int units=bottleSize(stack);
+            if(units==0) return false;
+            for(var item:items) units+=bottleSize(item);
             if(units>6) return false;
-        } else if(!(stack.getItem() instanceof MoonshineItem) || !items.get(1).isEmpty()) return false;
+        } else if(bottleSize(stack)==0 || !items.get(1).isEmpty()) return false;
         for(int slot=0;slot<(tinctures?3:2);slot++) if(items.get(slot).isEmpty()) {
             var copy=stack.copyWithCount(1);if(level!=null) TinctureAge.update(copy,level);
             initialized=true;items.set(slot,copy);refresh();return true;
         }
         return false;
     }
+    private static int bottleSize(ItemStack stack) {
+        if (stack.getItem() instanceof TinctureItem item) return item.kind==Tincture.DANDELION?2:3;
+        return stack.getItem() instanceof MoonshineItem?3:0;
+    }
+
     public void ageBottles() {
         if(level==null || level.isClientSide) return;
         boolean changed=false;for(var stack:getInventory()) changed|=TinctureAge.update(stack,level);
@@ -43,7 +55,7 @@ public final class BottleBE extends StorageBlockEntity {
     }
 
     public ItemStack takeBottle(int slot) {
-        ensureLegacy();var items=super.getInventory();
+        ensureLegacy();var items=inventory;
         if(items.get(slot).isEmpty()) return ItemStack.EMPTY;
         if(level!=null) TinctureAge.update(items.get(slot),level);
         ItemStack result=items.get(slot).copy();items.set(slot,ItemStack.EMPTY);
@@ -52,21 +64,33 @@ public final class BottleBE extends StorageBlockEntity {
     }
     private void refresh() {
         if(level!=null && !level.isClientSide) {
-            var items=super.getInventory();
+            var items=inventory;
             if(items.get(0).isEmpty()) { level.removeBlock(worldPosition,false);return; }
             int count=(int)items.stream().filter(item -> !item.isEmpty()).count();
             var state=getBlockState().setValue(BottleBlock.COUNT,count);
-            if(items.get(0).getItem() instanceof MoonshineItem first) state=state.setValue(BottleBlock.DRINK,Drink.ALL.indexOf(first.drink));
-            else state=state.setValue(BottleBlock.DRINK,TinctureGeometry.layout(items));
+            if(state.getBlock() instanceof TinctureBlock) state=state.setValue(BottleBlock.DRINK,TinctureGeometry.layout(items));
+            else if(items.get(0).getItem() instanceof MoonshineItem first) state=state.setValue(BottleBlock.DRINK,Drink.ALL.indexOf(first.drink));
             if(!state.equals(getBlockState())) level.setBlockAndUpdate(worldPosition,state);
+            level.sendBlockUpdated(worldPosition,state,state,3);
         }
         super.setChanged();
     }
     @Override protected void loadAdditional(CompoundTag tag,HolderLookup.Provider registries) {
-        var safe=tag.copy();safe.putInt("size",3);super.loadAdditional(safe,registries);
+        super.loadAdditional(tag,registries);
+        var old=java.util.List.copyOf(inventory);
+        java.util.Collections.fill(inventory,ItemStack.EMPTY);
+        ContainerHelper.loadAllItems(tag,inventory,registries);
+        if (level!=null && level.isClientSide) for (int i=0;i<inventory.size();i++)
+            if (!inventory.get(i).isEmpty() && !ItemStack.isSameItemSameComponents(old.get(i),inventory.get(i)))
+                wobble[i]=level.getGameTime();
         initialized=tag.getBoolean("AlconauticsBottleData") || tag.contains("Items");
     }
     @Override protected void saveAdditional(CompoundTag tag,HolderLookup.Provider registries) {
-        ensureLegacy();super.saveAdditional(tag,registries);tag.putBoolean("AlconauticsBottleData",true);
+        ensureLegacy();super.saveAdditional(tag,registries);
+        ContainerHelper.saveAllItems(tag,inventory,registries);
+        tag.putInt("size",3);
+        tag.putBoolean("AlconauticsBottleData",true);
     }
+    @Override public CompoundTag getUpdateTag(HolderLookup.Provider registries) { return saveWithoutMetadata(registries); }
+    @Override public ClientboundBlockEntityDataPacket getUpdatePacket() { return ClientboundBlockEntityDataPacket.create(this); }
 }

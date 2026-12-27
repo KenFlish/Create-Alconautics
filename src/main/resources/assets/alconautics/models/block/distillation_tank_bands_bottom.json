@@ -1,0 +1,6 @@
+{
+  "parent": "alconautics:block/distillation_tank_bands",
+  "textures": {
+    "band": "alconautics:block/tower_copper_band_bottom"
+  }
+}

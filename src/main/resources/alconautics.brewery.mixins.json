@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.alconautics.mixin",
+  "plugin": "dev.alconautics.mixin.OptionalBreweryMixins",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["IntoxicationMixin", "TinctureBarrelMixin", "BreathalyzerMixin"],
+  "injectors": {"defaultRequire": 1}
+}

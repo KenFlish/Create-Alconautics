@@ -1,0 +1,300 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "cap": "0"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_middle"
+      }
+    },
+    {
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "cap": "1"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_middle_1"
+      }
+    },
+    {
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "cap": "2"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_middle_2"
+      }
+    },
+    {
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "cap": "3"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_middle_3"
+      }
+    },
+    {
+      "when": {
+        "bottom": "false",
+        "top": "false",
+        "cap": "4"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_middle_4"
+      }
+    },
+    {
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "cap": "0"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_bottom"
+      }
+    },
+    {
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "cap": "1"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_bottom_1"
+      }
+    },
+    {
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "cap": "2"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_bottom_2"
+      }
+    },
+    {
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "cap": "3"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_bottom_3"
+      }
+    },
+    {
+      "when": {
+        "bottom": "true",
+        "top": "false",
+        "cap": "4"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_bottom_4"
+      }
+    },
+    {
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "cap": "0"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_top"
+      }
+    },
+    {
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "cap": "1"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_top_1"
+      }
+    },
+    {
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "cap": "2"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_top_2"
+      }
+    },
+    {
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "cap": "3"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_top_3"
+      }
+    },
+    {
+      "when": {
+        "bottom": "false",
+        "top": "true",
+        "cap": "4"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_top_4"
+      }
+    },
+    {
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "cap": "0"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_single"
+      }
+    },
+    {
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "cap": "1"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_single_1"
+      }
+    },
+    {
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "cap": "2"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_single_2"
+      }
+    },
+    {
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "cap": "3"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_single_3"
+      }
+    },
+    {
+      "when": {
+        "bottom": "true",
+        "top": "true",
+        "cap": "4"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_single_4"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "false",
+        "facing": "north",
+        "cap": "0|1"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_port",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "true",
+        "facing": "north",
+        "cap": "0|3"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_port",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "false",
+        "facing": "east",
+        "cap": "0|2"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_port",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "true",
+        "facing": "east",
+        "cap": "0|1"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_port",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "false",
+        "facing": "south",
+        "cap": "0|3"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_port",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "true",
+        "facing": "south",
+        "cap": "0|1"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_port",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "false",
+        "facing": "west",
+        "cap": "0|1"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_port",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "true",
+        "facing": "west",
+        "cap": "0|2"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_port",
+        "y": 90
+      }
+    }
+  ]
+}

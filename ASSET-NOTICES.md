@@ -10,7 +10,7 @@ Version 0.1.11 replaces both tincture item sprites and model atlases with the us
 
 The dry chamber uses a native Minecraft JSON model with its original UV layout. The head, condenser and bottles are deterministically converted to OBJ to preserve rotations and glass faces that ordinary JSON cuboids cannot represent; UV orientation is explicitly corrected for the NeoForge OBJ loader. The paired bottle geometry is split into two independently animated parts. Bottle wobble and overlays use the separately installed Foundation library, as Brewery does. No source models or textures from Brewery are redistributed.
 
-Unmodified stock Create textures are referenced by resource identifier (`create:block/...`) and resolved from the separately installed mod. Their bytes are compared before reusing a stock reference: modified textures supplied in the user's models are preserved instead of silently replaced. The updated condenser uses the packed texture embedded in the supplied Blockbench file, without an Aeronautics dependency. The supplied `moonshine.png` is used unchanged as the hand/inventory sprite; the placed bottle retains the supplied 3D geometry and its separate texture.
+Unmodified stock Create textures are referenced by resource identifier (`create:block/...`) and resolved from the separately installed mod. Their bytes are compared before reusing a stock reference: modified textures supplied in the user's models are preserved instead of silently replaced. The updated condenser uses the packed texture embedded in the supplied Blockbench file, without an Aeronautics dependency. All moonshine variants use the supplied `moonshine.png` for their hand and inventory sprite. Placed bottles use the supplied 3D geometry and texture.
 
 The Create boiler gauge models are rendered directly from installed Create, without copying its models. The code integrates with Create under its MIT terms; copyright notice: Copyright (c) The Create Team / The Creators of Create. See https://github.com/Creators-of-Create/Create/blob/mc1.21.1/dev/LICENSE.md for the original license and asset restrictions.
 
@@ -22,8 +22,10 @@ The optional Sable integration uses its collision callback API. Sable and its co
 
 The two Ponder structures were supplied by the user (`ponder1_1.nbt` and `ponder2.nbt`). Original files are retained in `art/source`; the packaged scene copies remove saved block-entity world coordinates and owner identifiers. Tutorial scripts add the preparation steps while preserving the supplied layouts.
 
-The combined JEI machinery preview uses the user-supplied `my_schematic.nbt`, retained as `art/source/jei_distillery.nbt`. Its packaged copy removes saved machine data and owner identifiers, retaining the layout and copycat materials.
+The distillation card uses the installed Create Mixing/Heating visuals and the installed boiler gauge and animated Blaze Burner. The older reference schematic is retained in the source artwork.
 
 The effect icons were supplied by the user. The growth icon is retained as `art/source/growth_icon.png`. Version 0.1.8 uses the updated shrinking icon from `-.png` and the High Spirits icon from `кураж.png`, retained unchanged as `art/source/shrinking_icon.png` and `courage_icon.png`.
 
 No film music, instrumental extraction, or music disc is included in this version. The previously bundled recording was removed pending permission from the rights holders.
+
+Alconautics reads the optional installed Aeronautics levitite animation into the client atlas and adjusts its color and alpha. The mod JAR ships its own fallback sprites. The inline Dry Chamber comes from the supplied `dry_inline.bbmodel`.

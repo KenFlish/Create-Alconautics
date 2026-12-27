@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "alconautics:block/coil_side",
+    "copper": "alconautics:block/coil_side",
+    "wide": "alconautics:block/coil_side_2x1",
+    "cap": "alconautics:block/coil_cap",
+    "lid": "alconautics:block/coil_lid_2x2"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#copper",
+          "cullface": "north"
+        },
+        "east": {
+          "texture": "#copper",
+          "cullface": "east"
+        },
+        "south": {
+          "texture": "#copper",
+          "cullface": "south"
+        },
+        "west": {
+          "texture": "#copper",
+          "cullface": "west"
+        }
+      }
+    }
+  ]
+}

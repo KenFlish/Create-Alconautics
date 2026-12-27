@@ -1,0 +1,37 @@
+{
+  "parent": "alconautics:brewery/copper_start",
+  "display": {
+    "icon": {
+      "id": "alconautics:distillation_controller"
+    },
+    "title": {
+      "translate": "advancement.alconautics.still_built"
+    },
+    "description": {
+      "translate": "advancement.alconautics.still_built.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "complete": {
+      "trigger": "minecraft:item_used_on_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "items": "alconautics:distillation_controller"
+            }
+          },
+          {
+            "condition": "minecraft:block_state_property",
+            "block": "alconautics:distillation_tank"
+          }
+        ]
+      }
+    }
+  }
+}

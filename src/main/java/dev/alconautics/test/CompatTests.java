@@ -13,13 +13,16 @@ import net.neoforged.neoforge.gametest.*;
 public final class CompatTests {
     @GameTest(template="empty",timeoutTicks=20)
     public static void grain_ingredients(GameTestHelper h) {
-        var recipe=h.getLevel().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(Alconautics.ID,"mixing/grain_mash")).orElseThrow().value();
-        for(String id:new String[]{"minecraft:wheat","farm_and_charm:oat","farm_and_charm:barley"}) {
+        boolean farm=net.neoforged.fml.ModList.get().isLoaded("farm_and_charm");
+        String active=farm?"mixing/grain_mash":"mixing/grain_mash_vanilla";
+        var recipe=h.getLevel().getRecipeManager().byKey(ResourceLocation.fromNamespaceAndPath(Alconautics.ID,active)).orElseThrow().value();
+        for(String id:farm?new String[]{"minecraft:wheat","farm_and_charm:oat","farm_and_charm:barley"}:new String[]{"minecraft:wheat"}) {
             var item=BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
             h.assertTrue(item!=Items.AIR,"Missing grain item: "+id);
             long slots=recipe.getIngredients().stream().filter(ingredient -> ingredient.test(new ItemStack(item))).count();
             h.assertTrue(slots==4,"All four grain slots must accept "+id);
         }
+        h.assertTrue(h.getLevel().getRecipeManager().byKey(ResourceLocation.parse("alconautics:"+(farm?"mixing/grain_mash_vanilla":"mixing/grain_mash"))).isEmpty(),"Only one mash recipe may load");
         h.assertTrue(recipe.getIngredients().stream().noneMatch(ingredient -> ingredient.test(new ItemStack(Items.WHEAT_SEEDS))),"Seeds are not harvested grain");h.succeed();
     }
     @GameTest(template="empty",timeoutTicks=20)

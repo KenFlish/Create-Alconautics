@@ -1,0 +1,7 @@
+newmtl tex0
+Kd 1 1 1
+map_Kd #0
+
+newmtl liquid
+Kd 1 1 1
+map_Kd #liquid

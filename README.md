@@ -2,26 +2,21 @@
 
 *Copper pipes, rising steam, and a little liquid courage.*
 
-Turn your harvest into something stronger. **Create: Alconautics** brings distillation to Create and **[Let's Do] Brewery - Farm&Charm Compat**, from mixing your first batch of mash to building an automated distillery.
+Turn your harvest into something stronger. **Create: Alconautics** brings distillation to Create, from mixing your first batch of mash to building an automated distillery.
 
 ## Build Your Distillery
 
-Start with a Create Fluid Tank and a Blaze Burner. Fit a Distillation Head, connect your pipes, and guide the vapour into a cooled condenser.
+Start with a Create Fluid Tank and a Blaze Burner. Fit a Copper Distillation Controller, connect your pipes, and guide the vapour into a condenser coil. Mix grain or potato mash with water and sugar. When Farm & Charm is installed, yeast replaces sugar in these recipes.
 
 Keep your apparatus supplied, watch its gauges, and remember the whistle - pressure has to go somewhere.
 
 ## A Handful of Herbs
 
-Add a Dry Chamber beneath the vapour pipe and enhance your drinks with herbs from Farm & Charm:
-
-- **Ribwort** extends effect duration.
-- **Nettle** increases effect strength.
+Fit a Dry Chamber in the vapour line to improve moonshine quality. It takes ribwort or nettle with Farm & Charm installed, or fern or short grass in a vanilla ingredient setup.
 
 ## Bottle Your Creations
 
-Produce **sugar, fruit, vegetable, and grain moonshine**. Grow taller, shrink smaller, or enjoy **High Spirits**, combining strength, faster mining, and absorption.
-
-Make grain mash from wheat, oats, or barley from Farm & Charm.
+Moonshine grants **Courage** and is stronger than beer. Absinthe is stronger still. Doses from supported drinks add together. Heavy drinking can briefly impair sight and leave a longer hangover.
 
 Drink your creations or display them in your tavern. Place two bottles together, mix different varieties, and check their contents just by looking at them.
 
@@ -29,13 +24,13 @@ Need a hand getting started? Built-in **Ponder scenes** explain the process.
 
 ## Tinctures Worth Waiting For
 
-Infuse moonshine with dandelions or berries in a Create Basin. Dandelion tincture grants regeneration; berry tincture grants speed. Use berries from other mods through common ingredient tags, including Farm & Charm strawberries.
+Infuse moonshine in a Create Basin. Dandelion tincture makes you grow, berry tincture makes you shrink, and absinthe grants Vigour. Common ingredient tags include berries from other mods.
 
-Let finished bottles age over the years for longer and stronger effects. Display three dandelion bottles, two berry bottles, or one of each together. Each bottle keeps its own age; moonshine does not age.
-
-Use Brewery's aging barrel to mature tinctures faster: a fresh bottle reaches its improved effect after seven Minecraft days. Dandelion tincture takes 250 mB of moonshine, four dandelions, and two sugar to make 250 mB.
+Age tinctures for longer effects, or store eligible moonshine in a barrel for one Minecraft day to increase its quality. Brewery's aging barrel also accepts Alconautics drinks.
 
 ## Optional Compatibility
+
+**Brewery**, **Brewin’ and Chewin’**, and **Kaleidoscope Tavern** contribute drinks to the shared intoxication system. Brewery's breathalyzer reads the combined level.
 
 ### Sable
 
@@ -62,9 +57,6 @@ All integrations are optional - none of these mods is required to play Alconauti
 Required mods:
 
 - Create
-- [Let's Do] Brewery - Farm&Charm Compat
-- [Let's Do] Farm & Charm
-- Architectury API
 
 ## Credits
 

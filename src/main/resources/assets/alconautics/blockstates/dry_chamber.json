@@ -1,16 +1,54 @@
 {
   "variants": {
-    "facing=east": {
+    "facing=north,inline=false,vertical=true": {
       "model": "alconautics:block/dry_chamber"
     },
-    "facing=south": {
+    "facing=north,inline=false,vertical=false": {
       "model": "alconautics:block/dry_chamber"
     },
-    "facing=west": {
+    "facing=north,inline=true,vertical=true": {
+      "model": "alconautics:block/dry_inline_vertical"
+    },
+    "facing=north,inline=true,vertical=false": {
+      "model": "alconautics:block/dry_inline",
+      "y": 90
+    },
+    "facing=south,inline=false,vertical=true": {
       "model": "alconautics:block/dry_chamber"
     },
-    "facing=north": {
+    "facing=south,inline=false,vertical=false": {
       "model": "alconautics:block/dry_chamber"
+    },
+    "facing=south,inline=true,vertical=true": {
+      "model": "alconautics:block/dry_inline_vertical"
+    },
+    "facing=south,inline=true,vertical=false": {
+      "model": "alconautics:block/dry_inline",
+      "y": 90
+    },
+    "facing=east,inline=false,vertical=true": {
+      "model": "alconautics:block/dry_chamber"
+    },
+    "facing=east,inline=false,vertical=false": {
+      "model": "alconautics:block/dry_chamber"
+    },
+    "facing=east,inline=true,vertical=true": {
+      "model": "alconautics:block/dry_inline_vertical"
+    },
+    "facing=east,inline=true,vertical=false": {
+      "model": "alconautics:block/dry_inline"
+    },
+    "facing=west,inline=false,vertical=true": {
+      "model": "alconautics:block/dry_chamber"
+    },
+    "facing=west,inline=false,vertical=false": {
+      "model": "alconautics:block/dry_chamber"
+    },
+    "facing=west,inline=true,vertical=true": {
+      "model": "alconautics:block/dry_inline_vertical"
+    },
+    "facing=west,inline=true,vertical=false": {
+      "model": "alconautics:block/dry_inline"
     }
   }
 }

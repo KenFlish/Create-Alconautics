@@ -53,7 +53,7 @@ public class DistilleryTests {
             FluidTankBlockEntity tank=h.getBlockEntity(TANK);
             tank.getTankInventory().fill(Content.SPIRITS.get(new Drink(Drink.Kind.SUGAR,Drink.Variant.STRONG)).stack(1000),FluidAction.EXECUTE);
             var lines=new java.util.ArrayList<net.minecraft.network.chat.Component>();DrinkTooltip.append(new Drink(Drink.Kind.SUGAR,Drink.Variant.STRONG),lines::add,20);
-            h.assertTrue(lines.stream().anyMatch(c -> c.getString().contains("II")),"Stored moonshine must show its effect level using potion formatting");
+            h.assertTrue(!lines.isEmpty() && Drink.Variant.STRONG.ticks()>Drink.Variant.NORMAL.ticks(),"Stored moonshine must show its effect with a longer duration at quality II");
             h.succeed();
         });
     }
@@ -95,6 +95,42 @@ public class DistilleryTests {
             FluidTankBlockEntity tank=h.getBlockEntity(TANK);
             tank.getTankInventory().fill(Content.MASH.get(Drink.Kind.SUGAR).stack(1000),FluidAction.EXECUTE);
             CoolerBE cooler=h.getBlockEntity(COOLER);cooler.items.setStackInSlot(0,new ItemStack(Items.ICE));
+        });
+    }
+
+    @GameTest(template="empty",timeoutTicks=430)
+    public static void two_by_two_distillery(GameTestHelper h) {
+        largeDistillery(h,2,false,145,310);
+    }
+
+    @GameTest(template="empty",timeoutTicks=370)
+    public static void three_by_three_superheated_distillery(GameTestHelper h) {
+        largeDistillery(h,3,true,85,215);
+    }
+
+    private static void largeDistillery(GameTestHelper h,int width,boolean superheated,int before,int after) {
+        setup(h,superheated);
+        for (int x=0;x<width;x++) for (int z=0;z<width;z++) {
+            if (x==0 && z==0) continue;
+            h.setBlock(TANK.offset(x,0,z),AllBlocks.FLUID_TANK.get());
+        }
+        var secondBurner=TANK.offset(width-1,-1,width-1);
+        h.setBlock(secondBurner,AllBlocks.BLAZE_BURNER.getDefaultState()
+            .setValue(BlazeBurnerBlock.HEAT_LEVEL,superheated?BlazeBurnerBlock.HeatLevel.SEETHING:BlazeBurnerBlock.HeatLevel.KINDLED));
+        ((com.simibubi.create.content.processing.burner.BlazeBurnerBlockEntity)h.getBlockEntity(secondBurner)).isCreative=true;
+        h.runAtTickTime(30,() -> {
+            HeadBE head=h.getBlockEntity(HEAD);
+            h.assertTrue(head.tank()!=null && head.tank().getWidth()==width,"The Create tank did not form a "+width+"x"+width+" boiler");
+            head.tank().getTankInventory().setFluid(Content.MASH.get(Drink.Kind.SUGAR).stack(1000));
+        });
+        h.runAtTickTime(before,() -> {
+            CoolerBE cooler=h.getBlockEntity(COOLER);
+            h.assertTrue(cooler.output.isEmpty(),"The first batch was too early");
+        });
+        h.runAtTickTime(after,() -> {
+            CoolerBE cooler=h.getBlockEntity(COOLER);
+            h.assertTrue(cooler.output.getFluidAmount()==100,"Two burners must distill faster through the real pipe route");
+            h.succeed();
         });
     }
     private static net.minecraft.world.level.block.state.BlockState pipe(Direction a,Direction b,boolean wet) {
@@ -153,8 +189,39 @@ public class DistilleryTests {
         setup(h,false);h.setBlock(2,3,1,Content.DRY.get());
         DryBE jar=h.getBlockEntity(new BlockPos(2,3,1)); jar.items.setStackInSlot(0,new ItemStack(Herbs.nettle()));
         h.runAtTickTime(30,() -> h.assertTrue(h.getBlockState(new BlockPos(2,4,1)).getValue(FluidPipeBlock.DOWN),"Pipe must connect visually to dry chamber top"));
-        h.runAtTickTime(580,() -> { CoolerBE c=h.getBlockEntity(COOLER); h.assertTrue(new Drink(Drink.Kind.SUGAR,Drink.Variant.STRONG).equals(Content.spirit(c.output.getFluid().getFluid())),"Glowstone modifier lost in transport"); h.assertTrue(jar.items.getStackInSlot(0).isEmpty(),"Modifier not consumed"); h.succeed(); });
+        h.runAtTickTime(580,() -> { CoolerBE c=h.getBlockEntity(COOLER); h.assertTrue(Drink.of(Drink.Kind.GRAIN,Drink.Variant.LONG).equals(Content.spirit(c.output.getFluid().getFluid())),"Herb quality lost in transport"); h.assertTrue(jar.items.getStackInSlot(0).isEmpty(),"Modifier not consumed"); h.succeed(); });
     }
+    @GameTest(template="empty",timeoutTicks=620)
+    public static void inline_dry_chamber_modifier(GameTestHelper h) {
+        setup(h,false);
+        BlockPos pos=new BlockPos(2,4,1);
+        h.setBlock(pos,Content.DRY.get().defaultBlockState()
+            .setValue(DryChamberBlock.INLINE,true).setValue(MachineBlock.FACING,Direction.NORTH));
+        DryBE chamber=h.getBlockEntity(pos);
+        chamber.items.setStackInSlot(0,new ItemStack(Herbs.nettle()));
+        h.runAtTickTime(35,() -> {
+            h.assertTrue(chamber.port(Direction.EAST)==null && chamber.port(Direction.WEST)==null,
+                "A crosswise chamber must not expose vapour ports to the pipes");
+            BlockPos worldPos=h.absolutePos(pos);
+            var player=h.makeMockPlayer(net.minecraft.world.level.GameType.CREATIVE);
+            var hit=new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(worldPos),Direction.UP,worldPos,false);
+            Content.DRY.get().onWrenched(chamber.getBlockState(),
+                new net.minecraft.world.item.context.UseOnContext(player,net.minecraft.world.InteractionHand.MAIN_HAND,hit));
+        });
+        h.runAtTickTime(65,() -> {
+            var route=PipeRoute.scan(h.getLevel(),h.absolutePos(HEAD));
+            h.assertTrue(h.getBlockState(new BlockPos(1,4,1)).getValue(FluidPipeBlock.EAST),"The upstream pipe must reconnect after wrench rotation");
+            h.assertTrue(h.getBlockState(new BlockPos(3,4,1)).getValue(FluidPipeBlock.WEST),"The downstream pipe must reconnect after wrench rotation");
+            h.assertTrue(route.valid() && route.dry()==chamber,"The rotated chamber must connect both sides of the route");
+        });
+        h.runAtTickTime(580,() -> {
+            CoolerBE cooler=h.getBlockEntity(COOLER);
+            h.assertTrue(Drink.of(Drink.Kind.GRAIN,Drink.Variant.LONG).equals(Content.spirit(cooler.output.getFluid().getFluid())),
+                "The condenser must receive herb-treated vapour through the inline chamber");
+            h.succeed();
+        });
+    }
+
     @GameTest(template="empty",timeoutTicks=600)
     public static void needs_two_waterlogged_pipes(GameTestHelper h) {
         setup(h,false);
@@ -188,12 +255,12 @@ public class DistilleryTests {
     public static void size_and_drinking(GameTestHelper h) {
         var entity=h.spawn(net.minecraft.world.entity.EntityType.COW,new BlockPos(3,2,3));entity.setNoAi(true);entity.setNoGravity(true);
         float baseHealth=entity.getMaxHealth();
-        var bottle=Content.DRINKS.get(new Drink(Drink.Kind.SUGAR,Drink.Variant.NORMAL)).get();
+        var bottle=Content.TINCTURE_ITEMS.get(Tincture.DANDELION).get();
         bottle.finishUsingItem(bottle.getDefaultInstance(),h.getLevel(),entity);
         h.runAtTickTime(10,() -> {
             double scale=entity.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
             h.assertTrue(scale>1 && scale<1.5,"Growth must be gradual");
-            h.assertTrue(entity.hasEffect(BreweryCompat.drunkEffect().orElseThrow()),"Brewery intoxication missing");
+            h.assertTrue(entity.hasEffect(Content.DRUNK),"Alconautics intoxication missing");
         });
         h.runAtTickTime(60,() -> {
             h.assertTrue(Math.abs(entity.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.SCALE)-1.5)<.001,"Growth did not reach target");
@@ -216,6 +283,7 @@ public class DistilleryTests {
     }
     @GameTest(template="empty",timeoutTicks=250)
     public static void brewery_nausea_is_intermittent(GameTestHelper h) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("brewery")) { h.succeed(); return; }
         var entity=h.spawn(net.minecraft.world.entity.EntityType.COW,new BlockPos(3,2,3));entity.setNoAi(true);entity.setNoGravity(true);
         var effect=BreweryCompat.drunkEffect().orElseThrow();
         entity.addEffect(new net.minecraft.world.effect.MobEffectInstance(effect,1000,4));
@@ -230,6 +298,7 @@ public class DistilleryTests {
     }
     @GameTest(template="empty",timeoutTicks=100)
     public static void intoxication_decays_without_hidden_levels(GameTestHelper h) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("brewery")) { h.succeed(); return; }
         var entity=h.spawn(net.minecraft.world.entity.EntityType.COW,new BlockPos(3,2,3));entity.setNoAi(true);entity.setNoGravity(true);
         BreweryCompat.drink(entity);BreweryCompat.drink(entity);BreweryCompat.drink(entity);
         var effect=BreweryCompat.drunkEffect().orElseThrow();

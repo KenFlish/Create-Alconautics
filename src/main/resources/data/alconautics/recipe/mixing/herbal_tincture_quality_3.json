@@ -1,0 +1,29 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "type": "neoforge:tag",
+      "tag": "alconautics:moonshine_quality_3",
+      "amount": 250
+    },
+    {
+      "tag": "minecraft:flowers"
+    },
+    {
+      "tag": "minecraft:flowers"
+    },
+    {
+      "item": "minecraft:fern"
+    },
+    {
+      "item": "minecraft:fern"
+    }
+  ],
+  "results": [
+    {
+      "id": "alconautics:herbal_tincture_quality_3",
+      "amount": 250
+    }
+  ],
+  "processingTime": 200
+}
