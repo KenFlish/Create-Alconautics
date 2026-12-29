@@ -1,0 +1,27 @@
+modLoader="javafml"
+loaderVersion="[47,48)"
+license="All Rights Reserved"
+[[mods]]
+modId="alconautics"
+version="2.2.0-forge-preview.1"
+displayName="Create: Alconautics"
+authors="Ken FLISH"
+description="Copper distillation for Create."
+[[dependencies.alconautics]]
+modId="forge"
+mandatory=true
+versionRange="[47.4.16,48)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.alconautics]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"
+[[dependencies.alconautics]]
+modId="create"
+mandatory=true
+versionRange="[6.0.8]"
+ordering="AFTER"
+side="BOTH"

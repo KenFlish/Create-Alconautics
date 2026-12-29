@@ -1,0 +1,13 @@
+{
+  "block.alconautics.distillation_tank": "Перегонная башня",
+  "block.alconautics.coil_condenser": "Змеевик конденсатора",
+  "item.alconautics.distillation_controller": "Медный контроллер перегонки",
+  "item.alconautics.grain_moonshine": "Самогон",
+  "item.alconautics.grain_mash_bucket": "Ведро браги",
+  "item.alconautics.grain_moonshine_bucket": "Ведро самогона",
+  "fluid_type.alconautics.grain_mash": "Брага",
+  "fluid_type.alconautics.grain_moonshine_vapour": "Пар самогона",
+  "fluid_type.alconautics.grain_moonshine": "Самогон",
+  "message.alconautics.tower_requirements": "Используйте контроллер на пустой колонне из 2–8 баков Create шириной в один блок.",
+  "itemGroup.alconautics": "Create: Alconautics"
+}

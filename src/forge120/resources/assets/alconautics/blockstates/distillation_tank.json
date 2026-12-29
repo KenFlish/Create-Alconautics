@@ -1,0 +1,52 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "segment": "base"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_shell_bottom"
+      }
+    },
+    {
+      "when": {
+        "segment": "base"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_bands_narrow_bottom"
+      }
+    },
+    {
+      "when": {
+        "segment": "middle"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_shell_middle"
+      }
+    },
+    {
+      "when": {
+        "segment": "middle"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_bands_middle"
+      }
+    },
+    {
+      "when": {
+        "segment": "top"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_shell_top"
+      }
+    },
+    {
+      "when": {
+        "segment": "top"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_bands_narrow_top"
+      }
+    }
+  ]
+}

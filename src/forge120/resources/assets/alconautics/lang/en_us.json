@@ -1,0 +1,13 @@
+{
+  "block.alconautics.distillation_tank": "Distillation Tower",
+  "block.alconautics.coil_condenser": "Condenser Coil",
+  "item.alconautics.distillation_controller": "Copper Distillation Controller",
+  "item.alconautics.grain_moonshine": "Moonshine",
+  "item.alconautics.grain_mash_bucket": "Bucket of Mash",
+  "item.alconautics.grain_moonshine_bucket": "Bucket of Moonshine",
+  "fluid_type.alconautics.grain_mash": "Mash",
+  "fluid_type.alconautics.grain_moonshine_vapour": "Moonshine Vapour",
+  "fluid_type.alconautics.grain_moonshine": "Moonshine",
+  "message.alconautics.tower_requirements": "Use the controller on an empty stack of 2–8 Create Fluid Tanks, one block wide.",
+  "itemGroup.alconautics": "Create: Alconautics"
+}
