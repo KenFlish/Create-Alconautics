@@ -9,8 +9,17 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 
 final class MoonshineBottle extends Item {
-    MoonshineBottle(Properties properties) {
+    final int quality;
+
+    MoonshineBottle(Properties properties, int quality) {
         super(properties);
+        this.quality = quality;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Level level, java.util.List<net.minecraft.network.chat.Component> lines,
+                                net.minecraft.world.item.TooltipFlag flag) {
+        PouredDrinks.effectTooltip(stack, lines, false);
     }
 
     @Override
@@ -18,9 +27,18 @@ final class MoonshineBottle extends Item {
         return UseAnim.DRINK;
     }
 
+    @Override public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
+        return BottleDisplayBlock.place(context);
+    }
+
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity drinker) {
         ItemStack remaining = super.finishUsingItem(stack, level, drinker);
+        if (!level.isClientSide) {
+            drinker.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                Alconautics.COURAGE.get(), Alcohol.moonshineDuration(quality)));
+            Alcohol.addMoonshine(drinker);
+        }
         if (drinker instanceof Player player && player.getAbilities().instabuild) {
             return remaining;
         }

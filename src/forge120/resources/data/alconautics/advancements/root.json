@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "item": "alconautics:distillation_controller"
+    },
+    "title": {
+      "translate": "advancement.alconautics.root"
+    },
+    "description": {
+      "translate": "advancement.alconautics.root.desc"
+    },
+    "background": "minecraft:textures/block/copper_block.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "start": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "alconautics:distillation_controller"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

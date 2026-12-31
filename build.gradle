@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'dev.alconautics'
-version = '2.2.0-forge-preview.1'
+version = '2.2.0-forge-preview.17'
 base.archivesName = 'create-alconautics-1.20.1'
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
@@ -27,11 +27,19 @@ minecraft {
 
 repositories {
     maven { url = 'https://api.modrinth.com/maven' }
+    maven { url = 'https://maven.blamejared.com' }
+    mavenCentral()
 }
 
 dependencies {
     minecraft 'net.minecraftforge:forge:1.20.1-47.4.16'
-    runtimeOnly fg.deobf('maven.modrinth:create:mc1.20.1-6.0.8')
+    implementation fg.deobf('maven.modrinth:create:mc1.20.1-6.0.8')
+    compileOnly fg.deobf('mezz.jei:jei-1.20.1-forge-api:15.20.0.129')
+    compileOnly fg.deobf('maven.modrinth:GWp4jCJj:bZUqx4Cg')
+    compileOnly 'io.github.llamalad7:mixinextras-common:0.4.1'
 }
 
-tasks.named('jar') { finalizedBy 'reobfJar' }
+tasks.named('jar') {
+    manifest.attributes('MixinConfigs': 'alconautics.forge.mixins.json')
+    finalizedBy 'reobfJar'
+}

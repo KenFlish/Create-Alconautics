@@ -1,7 +1,204 @@
 {
-  "variants": {
-    "": {
-      "model": "alconautics:block/coil_condenser_single"
+  "multipart": [
+    {
+      "when": {
+        "top": "true",
+        "bottom": "true",
+        "quadrant": "0"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_single"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "true",
+        "quadrant": "1"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_single_1"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "true",
+        "quadrant": "2"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_single_2"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "true",
+        "quadrant": "3"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_single_3"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "true",
+        "quadrant": "4"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_single_4"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "false",
+        "quadrant": "0"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_top"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "false",
+        "quadrant": "1"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_top_1"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "false",
+        "quadrant": "2"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_top_2"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "false",
+        "quadrant": "3"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_top_3"
+      }
+    },
+    {
+      "when": {
+        "top": "true",
+        "bottom": "false",
+        "quadrant": "4"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_top_4"
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "true",
+        "quadrant": "0"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_bottom"
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "true",
+        "quadrant": "1"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_bottom_1"
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "true",
+        "quadrant": "2"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_bottom_2"
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "true",
+        "quadrant": "3"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_bottom_3"
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "true",
+        "quadrant": "4"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_bottom_4"
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "false",
+        "quadrant": "0"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_middle"
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "false",
+        "quadrant": "1"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_middle_1"
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "false",
+        "quadrant": "2"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_middle_2"
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "false",
+        "quadrant": "3"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_middle_3"
+      }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "false",
+        "quadrant": "4"
+      },
+      "apply": {
+        "model": "alconautics:block/coil_condenser_middle_4"
+      }
     }
-  }
+  ]
 }

@@ -10,7 +10,8 @@
     },
     {
       "when": {
-        "segment": "base"
+        "segment": "base",
+        "wide": "false"
       },
       "apply": {
         "model": "alconautics:block/distillation_tank_bands_narrow_bottom"
@@ -26,10 +27,11 @@
     },
     {
       "when": {
-        "segment": "middle"
+        "segment": "middle",
+        "wide": "false"
       },
       "apply": {
-        "model": "alconautics:block/distillation_tank_bands_middle"
+        "model": "alconautics:block/distillation_tank_bands_narrow_middle"
       }
     },
     {
@@ -42,10 +44,38 @@
     },
     {
       "when": {
-        "segment": "top"
+        "segment": "top",
+        "wide": "false"
       },
       "apply": {
         "model": "alconautics:block/distillation_tank_bands_narrow_top"
+      }
+    },
+    {
+      "when": {
+        "segment": "base",
+        "wide": "true"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_bands_bottom"
+      }
+    },
+    {
+      "when": {
+        "segment": "middle",
+        "wide": "true"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_bands_middle"
+      }
+    },
+    {
+      "when": {
+        "segment": "top",
+        "wide": "true"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_bands_top"
       }
     }
   ]

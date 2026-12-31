@@ -1,0 +1,17 @@
+{
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "fluid": "alconautics:dandelion_tincture_quality_3",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "item": "alconautics:dandelion_tincture_quality_3"
+    }
+  ]
+}

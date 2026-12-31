@@ -1,0 +1,33 @@
+{
+  "parent": "alconautics:brewery/still_built",
+  "display": {
+    "icon": {
+      "item": "alconautics:grain_moonshine"
+    },
+    "title": {
+      "translate": "advancement.alconautics.first_sip"
+    },
+    "description": {
+      "translate": "advancement.alconautics.first_sip.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "complete": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": [
+            "alconautics:grain_moonshine",
+            "alconautics:grain_moonshine_long",
+            "alconautics:grain_moonshine_strong",
+            "alconautics:grain_moonshine_aged"
+          ]
+        }
+      }
+    }
+  }
+}

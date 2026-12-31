@@ -1,0 +1,37 @@
+{
+  "parent": "alconautics:brewery/first_sip",
+  "display": {
+    "icon": {
+      "item": "alconautics:dandelion_tincture"
+    },
+    "title": {
+      "translate": "advancement.alconautics.herbal_notes"
+    },
+    "description": {
+      "translate": "advancement.alconautics.herbal_notes.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "complete": {
+      "trigger": "minecraft:consume_item",
+      "conditions": {
+        "item": {
+          "items": [
+            "alconautics:dandelion_tincture",
+            "alconautics:berry_tincture",
+            "alconautics:herbal_tincture",
+            "alconautics:dandelion_tincture_quality_2",
+            "alconautics:dandelion_tincture_quality_3",
+            "alconautics:berry_tincture_quality_2",
+            "alconautics:berry_tincture_quality_3",
+            "alconautics:herbal_tincture_quality_3"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "alconautics:distillation_tank",
-    "alconautics:coil_condenser"
+    "alconautics:coil_condenser",
+    "alconautics:dry_chamber"
   ]
 }

@@ -1,0 +1,28 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "fluidTag": "alconautics:moonshine_quality_2",
+      "amount": 250
+    },
+    {
+      "item": "minecraft:fern"
+    },
+    {
+      "item": "minecraft:fern"
+    },
+    {
+      "item": "minecraft:grass"
+    },
+    {
+      "item": "minecraft:grass"
+    }
+  ],
+  "results": [
+    {
+      "fluid": "alconautics:herbal_tincture",
+      "amount": 250
+    }
+  ],
+  "processingTime": 200
+}

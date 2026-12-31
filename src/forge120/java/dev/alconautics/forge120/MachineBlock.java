@@ -12,22 +12,24 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.*;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraftforge.fluids.FluidUtil;
 
-final class MachineBlock extends BaseEntityBlock {
+class MachineBlock extends BaseEntityBlock {
     static final EnumProperty<Segment> SEGMENT = EnumProperty.create("segment", Segment.class);
+    static final BooleanProperty WIDE = BooleanProperty.create("wide");
     private final boolean tower;
 
     MachineBlock(boolean tower) {
         super(BlockBehaviour.Properties.copy(Blocks.COPPER_BLOCK));
         this.tower = tower;
-        registerDefaultState(stateDefinition.any().setValue(SEGMENT, Segment.BASE));
+        registerDefaultState(stateDefinition.any().setValue(SEGMENT, Segment.BASE).setValue(WIDE, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> states) {
-        states.add(SEGMENT);
+        states.add(SEGMENT, WIDE);
     }
 
     @Override
@@ -60,9 +62,10 @@ final class MachineBlock extends BaseEntityBlock {
             if (!machine.canBottle()) {
                 return InteractionResult.PASS;
             }
-            if (!level.isClientSide && machine.bottle()) {
-                player.setItemInHand(hand, ItemUtils.createFilledResult(held, player,
-                    new ItemStack(Alconautics.MOONSHINE_BOTTLE.get())));
+            if (!level.isClientSide) {
+                var result = machine.bottle();
+                if (result.isEmpty()) return InteractionResult.PASS;
+                player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, result));
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

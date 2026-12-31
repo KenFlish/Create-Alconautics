@@ -1,0 +1,23 @@
+{
+  "parent": "alconautics:brewery/copper_start",
+  "display": {
+    "icon": {
+      "item": "alconautics:distillation_controller"
+    },
+    "title": {
+      "translate": "advancement.alconautics.still_built"
+    },
+    "description": {
+      "translate": "advancement.alconautics.still_built.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "complete": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

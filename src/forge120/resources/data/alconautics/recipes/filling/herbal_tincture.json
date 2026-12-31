@@ -1,0 +1,17 @@
+{
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "fluid": "alconautics:herbal_tincture",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "item": "alconautics:herbal_tincture"
+    }
+  ]
+}

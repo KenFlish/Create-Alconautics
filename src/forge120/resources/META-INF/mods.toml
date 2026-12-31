@@ -3,7 +3,7 @@ loaderVersion="[47,48)"
 license="All Rights Reserved"
 [[mods]]
 modId="alconautics"
-version="2.2.0-forge-preview.1"
+version="2.2.0-forge-preview.17"
 displayName="Create: Alconautics"
 authors="Ken FLISH"
 description="Copper distillation for Create."

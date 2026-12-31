@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "alconautics:block/dry_inline"
+    },
+    "axis=z": {
+      "model": "alconautics:block/dry_inline",
+      "y": 90
+    },
+    "axis=y": {
+      "model": "alconautics:block/dry_inline_vertical"
+    }
+  }
+}

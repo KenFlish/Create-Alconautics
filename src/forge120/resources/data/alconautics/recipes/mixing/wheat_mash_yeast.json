@@ -1,0 +1,36 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "fluid": "minecraft:water",
+      "amount": 1000
+    },
+    {
+      "item": "farm_and_charm:yeast"
+    },
+    {
+      "tag": "alconautics:grains"
+    },
+    {
+      "tag": "alconautics:grains"
+    },
+    {
+      "tag": "alconautics:grains"
+    },
+    {
+      "tag": "alconautics:grains"
+    }
+  ],
+  "results": [
+    {
+      "fluid": "alconautics:grain_mash",
+      "amount": 1000
+    }
+  ],
+  "conditions": [
+    {
+      "type": "forge:item_exists",
+      "item": "farm_and_charm:yeast"
+    }
+  ]
+}

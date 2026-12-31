@@ -26,5 +26,14 @@
       "fluid": "alconautics:grain_mash",
       "amount": 1000
     }
+  ],
+  "conditions": [
+    {
+      "type": "forge:not",
+      "value": {
+        "type": "forge:item_exists",
+        "item": "farm_and_charm:yeast"
+      }
+    }
   ]
 }

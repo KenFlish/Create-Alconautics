@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "dev.alconautics.forge120.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "DryNetworkMixin",
+    "TowerWhistleBlockMixin",
+    "TowerWhistleMixin",
+    "BarrelAgingMixin",
+    "PortionEffectMixin",
+    "BreweryBreathalyzerMixin",
+    "BreweryBarrelRemovalMixin",
+    "MilkBucketMixin",
+    "SeaPickleFoodMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "VineryBigBottleMixin"
+  ]
+}

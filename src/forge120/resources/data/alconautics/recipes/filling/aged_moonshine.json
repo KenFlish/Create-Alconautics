@@ -1,0 +1,17 @@
+{
+  "type": "create:filling",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_bottle"
+    },
+    {
+      "fluid": "alconautics:grain_moonshine_aged",
+      "amount": 250
+    }
+  ],
+  "results": [
+    {
+      "item": "alconautics:grain_moonshine_aged"
+    }
+  ]
+}

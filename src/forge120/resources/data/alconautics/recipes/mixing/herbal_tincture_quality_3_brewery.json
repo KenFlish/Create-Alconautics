@@ -1,0 +1,34 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "fluidTag": "alconautics:moonshine_quality_3",
+      "amount": 250
+    },
+    {
+      "item": "minecraft:grass"
+    },
+    {
+      "item": "minecraft:grass"
+    },
+    {
+      "item": "minecraft:grass"
+    },
+    {
+      "item": "brewery:hops"
+    }
+  ],
+  "results": [
+    {
+      "fluid": "alconautics:herbal_tincture_quality_3",
+      "amount": 250
+    }
+  ],
+  "processingTime": 200,
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "brewery"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:fern",
+    "minecraft:grass",
+    {
+      "id": "farm_and_charm:wild_ribwort",
+      "required": false
+    },
+    {
+      "id": "farm_and_charm:wild_nettle",
+      "required": false
+    }
+  ]
+}

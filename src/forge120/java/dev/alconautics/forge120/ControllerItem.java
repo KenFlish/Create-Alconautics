@@ -2,8 +2,8 @@ package dev.alconautics.forge120;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionResult;
@@ -12,12 +12,9 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.fluids.FluidStack;
-import net.minecraftforge.fluids.capability.IFluidHandler.FluidAction;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.registries.ForgeRegistries;
 
 final class ControllerItem extends Item {
-    static final int MAX_HEIGHT = 8;
     private static final ResourceLocation CREATE_TANK = new ResourceLocation("create", "fluid_tank");
 
     ControllerItem(Properties properties) {
@@ -45,6 +42,10 @@ final class ControllerItem extends Item {
             }
             return InteractionResult.FAIL;
         }
+        if (context.getPlayer() instanceof net.minecraft.server.level.ServerPlayer player) {
+            var advancement = player.server.getAdvancements().getAdvancement(Alconautics.id("brewery/still_built"));
+            if (advancement != null) player.getAdvancements().award(advancement, "complete");
+        }
         if (context.getPlayer() == null || !context.getPlayer().getAbilities().instabuild) {
             context.getItemInHand().shrink(1);
         }
@@ -52,58 +53,34 @@ final class ControllerItem extends Item {
     }
 
     static boolean assemble(Level level, BlockPos clicked) {
-        BlockPos base = clicked;
-        while (level.getBlockState(base.below()).is(createTank())) {
-            if (clicked.getY() - base.getY() >= MAX_HEIGHT) {
-                return false;
-            }
-            base = base.below();
+        if (!(level.getBlockEntity(clicked) instanceof FluidTankBlockEntity part)) return false;
+        var tank = part.getControllerBE();
+        if (tank == null || tank.getHeight() < 2) return false;
+        BlockPos base = tank.getController();
+        int width = tank.getWidth();
+        int height = tank.getHeight();
+        int capacity = tank.getTankInventory().getCapacity();
+        FluidStack mash = tank.getTankInventory().getFluid().copy();
+        if (!mash.isEmpty() && mash.getFluid() != Alconautics.MASH.source.get()) return false;
+        List<BlockPos> positions = new ArrayList<>(width * width * height);
+        for (BlockPos pos : BlockPos.betweenClosed(base, base.offset(width - 1, height - 1, width - 1))) {
+            if (!level.hasChunkAt(pos) || !level.getBlockState(pos).is(createTank())
+                || !(level.getBlockEntity(pos) instanceof FluidTankBlockEntity member)
+                || member.getControllerBE() != tank) return false;
+            positions.add(pos.immutable());
         }
-        List<BlockPos> positions = new ArrayList<>();
-        for (BlockPos pos = base; level.getBlockState(pos).is(createTank()); pos = pos.above()) {
-            if (positions.size() == MAX_HEIGHT || !isolated(level, pos)) {
-                return false;
-            }
-            var entity = level.getBlockEntity(pos);
-            if (entity == null) {
-                return false;
-            }
-            var handler = entity.getCapability(ForgeCapabilities.FLUID_HANDLER).resolve();
-            if (handler.isEmpty()) {
-                return false;
-            }
-            for (int tank = 0; tank < handler.get().getTanks(); tank++) {
-                if (!handler.get().getFluidInTank(tank).isEmpty()) {
-                    return false;
-                }
-            }
-            positions.add(pos);
-        }
-        if (positions.size() < 2) {
-            return false;
-        }
-        for (int i = 0; i < positions.size(); i++) {
-            BlockPos pos = positions.get(i);
-            MachineBlock.Segment segment = i == 0 ? MachineBlock.Segment.BASE
-                : i == positions.size() - 1 ? MachineBlock.Segment.TOP : MachineBlock.Segment.MIDDLE;
-            level.setBlock(pos, Alconautics.TOWER.get().defaultBlockState().setValue(MachineBlock.SEGMENT, segment),
-                Block.UPDATE_CLIENTS);
+        for (BlockPos pos : positions) {
+            int layer = pos.getY() - base.getY();
+            var segment = layer == 0 ? MachineBlock.Segment.BASE
+                : layer == height - 1 ? MachineBlock.Segment.TOP : MachineBlock.Segment.MIDDLE;
+            level.setBlock(pos, Alconautics.TOWER.get().defaultBlockState()
+                .setValue(MachineBlock.SEGMENT, segment).setValue(MachineBlock.WIDE, width > 1), Block.UPDATE_CLIENTS);
             if (level.getBlockEntity(pos) instanceof Distillery machine) {
-                machine.link(base, positions.size());
+                machine.link(base, width, height, capacity, mash);
             }
         }
         for (BlockPos pos : positions) {
             level.updateNeighborsAt(pos, Alconautics.TOWER.get());
-        }
-        return true;
-    }
-
-    private static boolean isolated(Level level, BlockPos pos) {
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockPos neighbor = pos.relative(direction);
-            if (!level.hasChunkAt(neighbor) || level.getBlockState(neighbor).is(createTank())) {
-                return false;
-            }
         }
         return true;
     }

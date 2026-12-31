@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "alconautics:grain_moonshine",
+    "alconautics:grain_moonshine_long",
+    "alconautics:grain_moonshine_strong",
+    "alconautics:grain_moonshine_aged",
+    "alconautics:dandelion_tincture",
+    "alconautics:berry_tincture",
+    "alconautics:herbal_tincture",
+    "alconautics:dandelion_tincture_quality_2",
+    "alconautics:dandelion_tincture_quality_3",
+    "alconautics:berry_tincture_quality_2",
+    "alconautics:berry_tincture_quality_3",
+    "alconautics:herbal_tincture_quality_3"
+  ]
+}
