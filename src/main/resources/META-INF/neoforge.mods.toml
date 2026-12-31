@@ -3,7 +3,7 @@ loaderVersion="[4,)"
 license="All Rights Reserved"
 [[mods]]
 modId="alconautics"
-version="2.1.3-beta"
+version="2.2.1"
 displayName="Create: Alconautics"
 authors="Ken FLISH"
 description='''A copper distillery for Create with mash, vapour, condenser coils and moonshine.'''

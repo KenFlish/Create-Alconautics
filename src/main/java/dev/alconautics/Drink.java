@@ -3,6 +3,7 @@ package dev.alconautics;
 import java.util.List;
 
 public record Drink(Kind kind, Variant variant) {
+    public static final long BARREL_AGING_TICKS = 24000;
     public enum Kind { SUGAR, FRUIT, VEGETABLE, GRAIN;
         public String id() { return name().toLowerCase(java.util.Locale.ROOT); }
     }
@@ -18,6 +19,14 @@ public record Drink(Kind kind, Variant variant) {
     }
 
     public String id() { return kind.id() + "_moonshine" + variant.suffix(); }
+    public Drink matured() {
+        // Legacy spirits in existing saves still mature into the current unified moonshine.
+        return switch (variant) {
+            case NORMAL -> of(Kind.GRAIN, Variant.STRONG);
+            case LONG -> of(Kind.GRAIN, Variant.AGED);
+            default -> null;
+        };
+    }
     public static final List<Drink> ALL = List.of(
         new Drink(Kind.SUGAR, Variant.NORMAL), new Drink(Kind.SUGAR, Variant.LONG), new Drink(Kind.SUGAR, Variant.STRONG),
         new Drink(Kind.FRUIT, Variant.NORMAL), new Drink(Kind.FRUIT, Variant.LONG), new Drink(Kind.FRUIT, Variant.STRONG),

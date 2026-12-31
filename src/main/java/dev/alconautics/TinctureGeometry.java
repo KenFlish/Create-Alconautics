@@ -13,7 +13,7 @@ public final class TinctureGeometry {
     private static final VoxelShape SHAPE=Block.box(2,0,2,14,14,14);
     public static int layout(List<ItemStack> items) {
         int d=0,b=0;for(var stack:items) {
-            if (stack.getItem() instanceof TinctureItem item && item.kind==Tincture.DANDELION) d++;
+            if (PouredDrinks.bottleSource(stack).getItem() instanceof TinctureItem item && item.kind==Tincture.DANDELION) d++;
             else if (!stack.isEmpty()) b++;
         }
         return d>0 && b>0?5:b>0?(b==1?3:4):Math.max(0,Math.min(2,d-1));
@@ -22,13 +22,15 @@ public final class TinctureGeometry {
         if(layout!=5) return part;
         for(int i=0;i<items.size();i++) {
             var stack=items.get(i);
-            boolean dandelion=stack.getItem() instanceof TinctureItem item && item.kind==Tincture.DANDELION;
+            boolean dandelion=PouredDrinks.bottleSource(stack).getItem() instanceof TinctureItem item && item.kind==Tincture.DANDELION;
             if(!stack.isEmpty() && dandelion==(part==0)) return i;
         }
         return 0;
     }
     public static String model(int layout,int part) { return NAMES[layout]+(CENTERS[layout].length==1?"":"_"+part); }
-    private static int turn(Direction direction) { return switch(direction) {case EAST -> 1;case SOUTH -> 2;case WEST -> 3;default -> 0;}; }
+    private static int turn(Direction direction) {
+        return direction.getAxis().isHorizontal() ? (direction.get2DDataValue() + 2) % 4 : 0;
+    }
     public static VoxelShape shape(int layout,Direction facing) { return SHAPE; }
     public static int selectedSlot(List<ItemStack> items,Direction facing,BlockPos pos,Vec3 hit) {
         double x=hit.x-pos.getX(),z=hit.z-pos.getZ();

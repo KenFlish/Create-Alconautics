@@ -1,0 +1,78 @@
+{
+  "parent": "builtin/entity",
+  "gui_light": "front",
+  "overrides": [
+    {
+      "predicate": {
+        "alconautics:bottle_fill": 0.0625
+      },
+      "model": "alconautics:item/moonshine_partial_1"
+    },
+    {
+      "predicate": {
+        "alconautics:bottle_fill": 0.125
+      },
+      "model": "alconautics:item/moonshine_partial_2"
+    },
+    {
+      "predicate": {
+        "alconautics:bottle_fill": 0.1875
+      },
+      "model": "alconautics:item/moonshine_partial_3"
+    },
+    {
+      "predicate": {
+        "alconautics:bottle_fill": 0.25
+      },
+      "model": "alconautics:item/dandelion_tincture_partial_1"
+    },
+    {
+      "predicate": {
+        "alconautics:bottle_fill": 0.3125
+      },
+      "model": "alconautics:item/dandelion_tincture_partial_2"
+    },
+    {
+      "predicate": {
+        "alconautics:bottle_fill": 0.375
+      },
+      "model": "alconautics:item/dandelion_tincture_partial_3"
+    },
+    {
+      "predicate": {
+        "alconautics:bottle_fill": 0.4375
+      },
+      "model": "alconautics:item/berry_tincture_partial_1"
+    },
+    {
+      "predicate": {
+        "alconautics:bottle_fill": 0.5
+      },
+      "model": "alconautics:item/berry_tincture_partial_2"
+    },
+    {
+      "predicate": {
+        "alconautics:bottle_fill": 0.5625
+      },
+      "model": "alconautics:item/berry_tincture_partial_3"
+    },
+    {
+      "predicate": {
+        "alconautics:bottle_fill": 0.625
+      },
+      "model": "alconautics:item/herbal_tincture_partial_1"
+    },
+    {
+      "predicate": {
+        "alconautics:bottle_fill": 0.6875
+      },
+      "model": "alconautics:item/herbal_tincture_partial_2"
+    },
+    {
+      "predicate": {
+        "alconautics:bottle_fill": 0.75
+      },
+      "model": "alconautics:item/herbal_tincture_partial_3"
+    }
+  ]
+}

@@ -6,9 +6,9 @@ import net.minecraft.core.Holder;
 import net.minecraft.world.effect.MobEffect;
 
 public enum Tincture {
-    DANDELION(() -> Content.GROW,400,0xfff2ae33),
+    DANDELION(() -> Content.GROW,400,0xffefc63d),
     BERRY(() -> Content.SHRINK,1200,0xffd74a77),
-    HERBAL(() -> Content.VIGOUR,1800,0xffbbdf83);
+    HERBAL(() -> Content.VIGOUR,1800,0xff86bd54);
 
     private final Supplier<Holder<MobEffect>> effect;
     private final int baseDuration;

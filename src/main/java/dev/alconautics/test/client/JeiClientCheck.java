@@ -27,7 +27,8 @@ final class JeiClientCheck {
         if(ticks==1) {
             mc.getWindow().setWindowed(1920,1080);mc.setScreen(null);
             var manager=runtime.getRecipeManager();
-            require(manager.createRecipeCategoryLookup().get().filter(category -> category.getRecipeType().getUid().getNamespace().equals(Alconautics.ID)).count()==1,"Only the combined distillation and cooling category should remain");
+            require(manager.createRecipeCategoryLookup().get().filter(category -> category.getRecipeType().getUid().getNamespace().equals(Alconautics.ID)).count()==2,"Distillation and barrel aging categories should be present");
+            require(manager.createRecipeLookup(AlconauticsJei.AGING).includeHidden().get().count()==2,"Only the two unified moonshine aging paths should be shown");
             require(manager.createRecipeLookup(AlconauticsJei.DISTILLING).includeHidden().get().count()==1,"Expected one base distillation recipe");
             require(mc.getMobEffectTextures().get(Content.COURAGE).contents().name().toString().equals("alconautics:courage"),"Courage icon missing");
             runtime.getRecipesGui().showTypes(List.of(AlconauticsJei.DISTILLING));
@@ -79,6 +80,13 @@ final class JeiClientCheck {
                     && com.simibubi.create.content.kinetics.belt.BeltHelper.isItemUpright(bottle),"Both bottles should use Create's upright display");
                 putOnDepot(level,new net.minecraft.core.BlockPos(0,-59,0),moonshine);
                 putOnDepot(level,new net.minecraft.core.BlockPos(1,-59,0),bottle);
+                var shotPos = new net.minecraft.core.BlockPos(0, -59, -1);
+                level.setBlockAndUpdate(shotPos, Content.SHOT_GLASSES.get().defaultBlockState());
+                var glasses = (dev.alconautics.ShotGlassBE) level.getBlockEntity(shotPos);
+                glasses.setGlass(0, Content.SHOT_GLASS.get().getDefaultInstance());
+                glasses.setGlass(1, dev.alconautics.PouredDrinks.filledGlass(moonshine));
+                glasses.setGlass(2, dev.alconautics.PouredDrinks.filledGlass(Content.TINCTURE_ITEMS.get(Tincture.BERRY).get().getDefaultInstance()));
+                glasses.setGlass(3, dev.alconautics.PouredDrinks.filledGlass(Content.TINCTURE_ITEMS.get(Tincture.HERBAL).get().getDefaultInstance()));
                 var coaster = net.minecraft.core.registries.BuiltInRegistries.BLOCK
                     .getOptional(net.minecraft.resources.ResourceLocation.parse("brewinandchewin:coaster"));
                 if (coaster.isPresent()) {
@@ -99,7 +107,11 @@ final class JeiClientCheck {
         if(ticks==220) {
             require(depotSetup.isDone(),"Depot setup should complete before capturing the screenshot");
             depotSetup.join();
-            screenshot("2.1.0-depot");
+            var shotPos = new net.minecraft.core.BlockPos(0, -59, -1);
+            require(mc.level.getBlockEntity(shotPos) instanceof dev.alconautics.ShotGlassBE glasses
+                && dev.alconautics.PouredDrinks.source(glasses.glass(3)).is(Content.TINCTURE_ITEMS.get(Tincture.HERBAL).get()),
+                "The client should receive every placed glass and its drink");
+            screenshot("2.2.0-shot-glasses");
         }
         if(ticks==230) {
             var tab = AlconauticsTab.TAB.get();
@@ -111,7 +123,7 @@ final class JeiClientCheck {
                 mc.stop();
                 return;
             }
-            require(items.size()==16 && items.subList(0,9).stream().allMatch(net.minecraft.world.item.ItemStack::isEmpty)
+            require(items.size()==17 && items.subList(0,9).stream().allMatch(net.minecraft.world.item.ItemStack::isEmpty)
                 && items.get(9).getItem() instanceof MoonshineItem && items.get(13).is(Content.CONTROLLER.get()),"Wrong standalone tab layout");
             var sprite = mc.getGuiSprites().getSprite(net.minecraft.resources.ResourceLocation.parse("alconautics:creative_banner"));
             require(sprite.contents().width() == 162 && sprite.contents().height() == 18,"Creative banner sprite missing");

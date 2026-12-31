@@ -56,11 +56,7 @@ public abstract class VanillaBarrelMixin {
         boolean tincture=stack.getItem() instanceof TinctureItem;
         Drink aged=null;
         if (stack.getItem() instanceof MoonshineItem moonshine) {
-            aged=switch (moonshine.drink.variant()) {
-                case NORMAL -> Drink.of(Drink.Kind.GRAIN,Drink.Variant.STRONG);
-                case LONG -> Drink.of(Drink.Kind.GRAIN,Drink.Variant.AGED);
-                default -> null;
-            };
+            aged=moonshine.drink.matured();
         }
         if (!tincture && aged==null) return;
         var world=barrel.getLevel();
@@ -70,7 +66,7 @@ public abstract class VanillaBarrelMixin {
             data.putLong(ALCONAUTICS_STORED,now);
             stack.set(DataComponents.CUSTOM_DATA,CustomData.of(data));
             barrel.setChanged();
-        } else if (aged!=null && now-data.getLong(ALCONAUTICS_STORED)>=24000) {
+        } else if (aged!=null && now-data.getLong(ALCONAUTICS_STORED)>=Drink.BARREL_AGING_TICKS) {
             var result=stack.transmuteCopy(Content.DRINKS.get(aged).get(),stack.getCount());
             CustomData.update(DataComponents.CUSTOM_DATA,result,tag -> tag.remove(ALCONAUTICS_STORED));
             getItems().set(slot,result);

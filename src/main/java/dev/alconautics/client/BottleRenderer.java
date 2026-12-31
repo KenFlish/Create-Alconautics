@@ -16,6 +16,37 @@ public final class BottleRenderer implements BlockEntityRenderer<BottleBE> {
         return item instanceof TinctureItem tincture?TinctureRenderer.model(tincture.kind):SINGLE;
     }
 
+    private static final String[] BOTTLES = {
+        "moonshine_display_bottle", "dandelion_tincture_bottle", "berry_tincture_bottle", "herbal_tincture_bottle"
+    };
+    private static final ModelResourceLocation[][] PARTIAL = new ModelResourceLocation[BOTTLES.length][3];
+    static {
+        for (int kind = 0; kind < BOTTLES.length; kind++)
+            for (int fill = 1; fill <= 3; fill++) PARTIAL[kind][fill - 1] = model(BOTTLES[kind] + "_partial_" + fill);
+    }
+
+    static float inventoryFill(net.minecraft.world.item.ItemStack opened) {
+        int kind = bottleKind(PouredDrinks.source(opened).getItem());
+        return kind < 0 ? 0 : (kind * 3 + PouredDrinks.remaining(opened)) / 16f;
+    }
+
+    private static int bottleKind(net.minecraft.world.item.Item item) {
+        if (item instanceof MoonshineItem) return 0;
+        if (item instanceof TinctureItem tincture) return tincture.kind.ordinal() + 1;
+        return -1;
+    }
+
+    static void registerBottleLevels(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
+        for (var models : PARTIAL) for (var model : models) event.register(model);
+    }
+
+    static ModelResourceLocation displayModel(net.minecraft.world.item.ItemStack stack) {
+        var item = PouredDrinks.bottleSource(stack).getItem();
+        int kind = bottleKind(item);
+        if (stack.is(Content.OPENED_DRINK.get()) && kind >= 0) return PARTIAL[kind][PouredDrinks.remaining(stack) - 1];
+        return displayModel(item);
+    }
+
     public BottleRenderer(BlockEntityRendererProvider.Context context) {}
     @Override public void render(BottleBE bottles,float partial,PoseStack pose,MultiBufferSource buffers,int light,int overlay) {
         if(bottles.getBlockState().getBlock() instanceof TinctureBlock) { TinctureRenderer.render(bottles,partial,pose,buffers,light,overlay);return; }
@@ -28,7 +59,7 @@ public final class BottleRenderer implements BlockEntityRenderer<BottleBE> {
         var vertices=buffers.getBuffer(RenderType.cutout());
         
         for (int slot=0;slot<count;slot++) {
-            var model=mc.getModelManager().getModel(displayModel(inventory.get(slot).getItem()));
+            var model=mc.getModelManager().getModel(displayModel(inventory.get(slot)));
             var center=BottleShapes.CENTERS[count-1][slot];
             pose.pushPose();
             pose.translate(center[0]-.5,0,center[1]-.5);

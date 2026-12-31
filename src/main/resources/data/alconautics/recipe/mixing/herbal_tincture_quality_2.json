@@ -1,4 +1,13 @@
 {
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:mod_loaded",
+        "modid": "brewery"
+      }
+    }
+  ],
   "type": "create:mixing",
   "ingredients": [
     {
@@ -7,16 +16,16 @@
       "amount": 250
     },
     {
-      "tag": "minecraft:flowers"
-    },
-    {
-      "tag": "minecraft:flowers"
-    },
-    {
       "item": "minecraft:fern"
     },
     {
       "item": "minecraft:fern"
+    },
+    {
+      "item": "minecraft:short_grass"
+    },
+    {
+      "item": "minecraft:short_grass"
     }
   ],
   "results": [

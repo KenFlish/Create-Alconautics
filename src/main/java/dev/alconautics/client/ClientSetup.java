@@ -5,8 +5,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.extensions.common.*;
 import net.neoforged.neoforge.client.event.RegisterSpriteSourceTypesEvent;
+import net.neoforged.neoforge.client.extensions.common.*;
 
 @EventBusSubscriber(modid=Alconautics.ID,bus=EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
 public final class ClientSetup {
@@ -19,22 +19,34 @@ public final class ClientSetup {
         event.registerBlockEntityRenderer(Content.DRY_BE.get(),DryRenderer::new);
         event.registerBlockEntityRenderer(Content.BOTTLE_BE.get(),BottleRenderer::new);
         event.registerBlockEntityRenderer(Content.TOWER_BE.get(),TowerRenderer::new);
+        event.registerBlockEntityRenderer(Content.SHOT_GLASS_BE.get(),ShotGlassRenderer::new);
     }
     @SubscribeEvent public static void towerModels(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult event) {
-        var textures = new TowerConnectedTextures();
-        for (var state : Content.TOWER.get().getStateDefinition().getPossibleStates()) {
-            var key = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(
-                Content.TOWER.getId(), state);
+        connectTankModels(event, Content.TOWER.getId(), Content.TOWER.get(), new TowerConnectedTextures());
+    }
+
+    private static void connectTankModels(net.neoforged.neoforge.client.event.ModelEvent.ModifyBakingResult event,
+                                         ResourceLocation id, net.minecraft.world.level.block.Block block,
+                                         com.simibubi.create.foundation.block.connected.ConnectedTextureBehaviour textures) {
+        for (var state : block.getStateDefinition().getPossibleStates()) {
+            var key = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(id, state);
             event.getModels().computeIfPresent(key, (location, model) ->
                 new com.simibubi.create.foundation.block.connected.CTModel(model, textures));
         }
     }
     @SubscribeEvent public static void models(net.neoforged.neoforge.client.event.ModelEvent.RegisterAdditional event) {
+        BottleRenderer.registerBottleLevels(event);
         event.register(BottleRenderer.SINGLE);
         TinctureRenderer.registerModels(event);
+        ShotGlassRenderer.registerModels(event);
+        event.register(PortionItemRenderer.EMPTY_SHOT_ICON);
+        event.register(PortionItemRenderer.FILLED_SHOT_ICON);
     }
     @SubscribeEvent public static void setup(net.neoforged.fml.event.lifecycle.FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
+            net.minecraft.client.renderer.item.ItemProperties.register(Content.OPENED_DRINK.get(),
+                ResourceLocation.fromNamespaceAndPath(Alconautics.ID, "bottle_fill"),
+                (stack, level, entity, seed) -> BottleRenderer.inventoryFill(stack));
             net.createmod.ponder.foundation.PonderIndex.addPlugin(new AlconauticsPonder());
             if (net.neoforged.fml.ModList.get().isLoaded("foundation")) BottleInfo.register();
             for (var fluid:Content.ALL_FLUIDS) {
@@ -47,17 +59,29 @@ public final class ClientSetup {
     @SubscribeEvent public static void sprites(RegisterSpriteSourceTypesEvent event) {
         event.register(MoonshineSpriteSource.ID,MoonshineSpriteSource.TYPE);
     }
+    @SubscribeEvent public static void colors(net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item event) {
+        event.register((stack, layer) -> layer == 1 ? PouredDrinks.liquidColor(PouredDrinks.source(stack)) : -1,
+            Content.SHOT_GLASS.get());
+    }
+
     @SubscribeEvent public static void fluids(RegisterClientExtensionsEvent event) {
+        event.registerItem(new IClientItemExtensions() {
+            private PortionItemRenderer renderer;
+            @Override public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                if (renderer == null) renderer = new PortionItemRenderer();
+                return renderer;
+            }
+        }, Content.SHOT_GLASS.get(), Content.OPENED_DRINK.get());
         for(var f:Content.ALL_FLUIDS) {
             boolean vapour=f.id.endsWith("vapour");
             boolean moonshine=Content.SPIRITS.containsValue(f);
             var tincture=Content.TINCTURE_FLUIDS.get(f);
-            boolean levitite=moonshine || tincture!=null;
+            boolean usesSpiritTexture=moonshine || tincture!=null;
             int tinctureTint=tincture==null?0:tincture.tint();
             int color=tinctureTint!=0?tinctureTint:vapour?0x99f4f3ef:moonshine?0xffffffff:f.id.endsWith("_mash")?0xffa8825c:0xffefeee8;
             event.registerFluidType(new IClientFluidTypeExtensions() {
-                public ResourceLocation getStillTexture() { return levitite?ResourceLocation.fromNamespaceAndPath(Alconautics.ID,"block/moonshine_still"):ResourceLocation.withDefaultNamespace("block/water_still"); }
-                public ResourceLocation getFlowingTexture() { return levitite?ResourceLocation.fromNamespaceAndPath(Alconautics.ID,"block/moonshine_flow"):ResourceLocation.withDefaultNamespace("block/water_flow"); }
+                public ResourceLocation getStillTexture() { return usesSpiritTexture?ResourceLocation.fromNamespaceAndPath(Alconautics.ID,"block/moonshine_still"):ResourceLocation.withDefaultNamespace("block/water_still"); }
+                public ResourceLocation getFlowingTexture() { return usesSpiritTexture?ResourceLocation.fromNamespaceAndPath(Alconautics.ID,"block/moonshine_flow"):ResourceLocation.withDefaultNamespace("block/water_flow"); }
                 public int getTintColor() { return color; }
             },f.type.get());
         }

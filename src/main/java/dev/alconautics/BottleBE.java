@@ -30,22 +30,32 @@ public final class BottleBE extends BlockEntity {
     }
     public boolean addBottle(ItemStack stack) {
         ensureLegacy();
-        var items=inventory;boolean tinctures=getBlockState().getBlock() instanceof TinctureBlock;
-        if(tinctures) {
-            int units=bottleSize(stack);
-            if(units==0) return false;
-            for(var item:items) units+=bottleSize(item);
-            if(units>6) return false;
-        } else if(bottleSize(stack)==0 || !items.get(1).isEmpty()) return false;
-        for(int slot=0;slot<(tinctures?3:2);slot++) if(items.get(slot).isEmpty()) {
-            var copy=stack.copyWithCount(1);if(level!=null) TinctureAge.update(copy,level);
-            initialized=true;items.set(slot,copy);refresh();return true;
+        if (!canAddBottle(stack)) return false;
+        for (int slot = 0; slot < inventory.size(); slot++) {
+            if (!inventory.get(slot).isEmpty()) continue;
+            var copy = stack.copyWithCount(1);
+            if (level != null) TinctureAge.update(copy, level);
+            initialized = true;
+            inventory.set(slot, copy);
+            refresh();
+            return true;
         }
         return false;
     }
+
+    public boolean canAddBottle(ItemStack stack) {
+        ensureLegacy();
+        int units = bottleSize(stack);
+        if (units == 0) return false;
+        if (!(getBlockState().getBlock() instanceof TinctureBlock)) return inventory.get(1).isEmpty();
+        for (var existing : inventory) units += bottleSize(existing);
+        return units <= 6;
+    }
+
     private static int bottleSize(ItemStack stack) {
-        if (stack.getItem() instanceof TinctureItem item) return item.kind==Tincture.DANDELION?2:3;
-        return stack.getItem() instanceof MoonshineItem?3:0;
+        var item = PouredDrinks.bottleSource(stack).getItem();
+        if (item instanceof TinctureItem tincture) return tincture.kind == Tincture.DANDELION ? 2 : 3;
+        return item instanceof MoonshineItem ? 3 : 0;
     }
 
     public void ageBottles() {
@@ -69,7 +79,7 @@ public final class BottleBE extends BlockEntity {
             int count=(int)items.stream().filter(item -> !item.isEmpty()).count();
             var state=getBlockState().setValue(BottleBlock.COUNT,count);
             if(state.getBlock() instanceof TinctureBlock) state=state.setValue(BottleBlock.DRINK,TinctureGeometry.layout(items));
-            else if(items.get(0).getItem() instanceof MoonshineItem first) state=state.setValue(BottleBlock.DRINK,Drink.ALL.indexOf(first.drink));
+            else if(PouredDrinks.bottleSource(items.get(0)).getItem() instanceof MoonshineItem first) state=state.setValue(BottleBlock.DRINK,Drink.ALL.indexOf(first.drink));
             if(!state.equals(getBlockState())) level.setBlockAndUpdate(worldPosition,state);
             level.sendBlockUpdated(worldPosition,state,state,3);
         }

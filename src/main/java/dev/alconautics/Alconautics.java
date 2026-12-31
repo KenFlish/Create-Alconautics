@@ -30,6 +30,7 @@ public final class Alconautics {
                     server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD,
                         center.x,center.y,center.z,2,.07,.06,.07,.025);
                 })));
+        event.enqueueWork(DrinkSpray::register);
         if(net.neoforged.fml.ModList.get().isLoaded("createbigcannons")) event.enqueueWork(dev.alconautics.compat.BigCannonsCompat::register);
     }
     private void foods(net.neoforged.neoforge.event.ModifyDefaultComponentsEvent event) {

@@ -25,7 +25,12 @@ public final class MoonshineItem extends Item {
             var current=entity.getEffect(Content.COURAGE);
             if (current==null || current.getAmplifier()==0)
                 entity.addEffect(new MobEffectInstance(Content.COURAGE,drink.variant().ticks(),0));
-            if (BreweryCompat.allowsDrunkenness(entity)) Alcohol.add(entity,2);
+            if (BreweryCompat.allowsDrunkenness(entity)) {
+                Alcohol.add(entity, 2);
+                if (drink.variant().quality() == 1) {
+                    entity.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.CONFUSION, 100, 0));
+                }
+            }
         }
         if(entity instanceof Player p && p.isCreative()) return stack;
         stack.shrink(1);

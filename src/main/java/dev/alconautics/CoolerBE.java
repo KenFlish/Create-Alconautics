@@ -131,13 +131,21 @@ public class CoolerBE extends MachineBE {
     }
     @Override public void dropContents() { InventoryUse.drop(this,items); }
     @Override public boolean addToGoggleTooltip(List<Component> tooltip,boolean sneaking) {
-        line(tooltip,working?"cooler_running":"cooler_idle");
-        line(tooltip,"cooler_output",output.getFluidAmount(),output.getCapacity());
-        if (sneaking && !passive()) {
-            var supply=items.getStackInSlot(0);
-            line(tooltip,"cooler_supply",cold+coldValue(supply)*supply.getCount());
-        }
+        Goggles.title(tooltip, "goggles.alconautics.condenser");
+        addCondenserDetails(tooltip, sneaking);
         return true;
+    }
+
+    protected void addCondenserDetails(List<Component> tooltip, boolean sneaking) {
+        int supply = cold + coldValue(items.getStackInSlot(0)) * items.getStackInSlot(0).getCount();
+        boolean blockedCooling = !passive() && (!wet() || supply < 100);
+        if (working) Goggles.status(tooltip, "goggles.alconautics.active", false);
+        else if (blockedCooling) Goggles.status(tooltip, "goggles.alconautics.no_cooling", true);
+        var stack = output.getFluid();
+        Goggles.value(tooltip, "output", stack.isEmpty() ? Goggles.amount(0, output.getCapacity())
+            : Goggles.drinkName(stack).append(" · ").append(Goggles.amount(stack.getAmount(), output.getCapacity())));
+        if (sneaking && !passive())
+            Goggles.value(tooltip, "coolant", Component.literal(supply + " mB"));
     }
     @Override protected void write(CompoundTag t,HolderLookup.Provider r,boolean p) { super.write(t,r,p); t.put("Input",input.writeToNBT(r,new CompoundTag())); t.put("Output",output.writeToNBT(r,new CompoundTag())); t.put("Items",items.serializeNBT(r)); t.putInt("Cold",cold); t.putBoolean("Working",working); }
     @Override protected void read(CompoundTag t,HolderLookup.Provider r,boolean p) { super.read(t,r,p); input.readFromNBT(r,t.getCompound("Input")); output.readFromNBT(r,t.getCompound("Output")); items.deserializeNBT(r,t.getCompound("Items")); cold=Math.max(0,t.getInt("Cold")); working=t.getBoolean("Working"); }

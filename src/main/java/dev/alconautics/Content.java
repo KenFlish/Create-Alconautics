@@ -22,6 +22,18 @@ public final class Content {
     public static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, Alconautics.ID);
     public static final DeferredRegister<FluidType> TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, Alconautics.ID);
     public static final DeferredRegister<MobEffect> EFFECTS = DeferredRegister.create(Registries.MOB_EFFECT, Alconautics.ID);
+    public static final DeferredRegister.DataComponents COMPONENTS =
+        DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Alconautics.ID);
+    public static final DeferredHolder<net.minecraft.core.component.DataComponentType<?>, net.minecraft.core.component.DataComponentType<PouredDrinks.Drink>> POURED_DRINK =
+        COMPONENTS.registerComponentType("poured_drink", builder -> builder.persistent(PouredDrinks.Drink.CODEC).networkSynchronized(PouredDrinks.Drink.STREAM_CODEC));
+    public static final DeferredBlock<ShotGlassBlock> SHOT_GLASSES = BLOCKS.register("shot_glasses",
+        () -> new ShotGlassBlock(BlockBehaviour.Properties.of().strength(.3f).sound(SoundType.GLASS).noOcclusion()));
+    public static final DeferredItem<ShotGlassItem> SHOT_GLASS = ITEMS.register("shot_glass",
+        () -> new ShotGlassItem(SHOT_GLASSES.get(), new Item.Properties().stacksTo(8)));
+    public static final DeferredItem<OpenedDrinkItem> OPENED_DRINK = ITEMS.register("opened_drink",
+        () -> new OpenedDrinkItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShotGlassBE>> SHOT_GLASS_BE =
+        BES.register("shot_glasses", () -> BlockEntityType.Builder.of(ShotGlassBE::new, SHOT_GLASSES.get()).build(null));
     private static BlockBehaviour.Properties machine() { return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(3).sound(SoundType.COPPER).noOcclusion(); }
     public static final DeferredBlock<MachineBlock> HEAD = BLOCKS.register("distillation_head", () -> new MachineBlock(machine(), MachineBlock.Kind.HEAD));
     public static final DeferredBlock<MachineBlock> COOLER = BLOCKS.register("condenser_base", () -> new MachineBlock(machine(), MachineBlock.Kind.COOLER));
@@ -29,10 +41,10 @@ public final class Content {
     public static final DeferredBlock<CoilBlock> COIL = BLOCKS.register("coil_condenser", () -> new CoilBlock(machine()));
     public static final DeferredBlock<DryChamberBlock> DRY = BLOCKS.register("dry_chamber", () -> new DryChamberBlock(machine()));
     public static final DeferredBlock<BottleBlock> BOTTLE = BLOCKS.register("moonshine_bottle", () -> {
-        var props=BlockBehaviour.Properties.of().strength(.3f).sound(SoundType.GLASS).noOcclusion();
+        var props=BlockBehaviour.Properties.of().instabreak().sound(SoundType.GLASS).noOcclusion();
         return net.neoforged.fml.ModList.get().isLoaded("sable")?dev.alconautics.compat.SableCompat.createBottle(props):new BottleBlock(props);
     });
-    public static final DeferredBlock<TinctureBlock> TINCTURE_BOTTLES=BLOCKS.register("tincture_bottles",() -> new TinctureBlock(BlockBehaviour.Properties.of().strength(.3f).sound(SoundType.GLASS).noOcclusion()));
+    public static final DeferredBlock<TinctureBlock> TINCTURE_BOTTLES=BLOCKS.register("tincture_bottles",() -> new TinctureBlock(BlockBehaviour.Properties.of().instabreak().sound(SoundType.GLASS).noOcclusion()));
     public static final DeferredItem<BlockItem> HEAD_ITEM = ITEMS.registerSimpleBlockItem(HEAD);
     public static final DeferredItem<BlockItem> COOLER_ITEM = ITEMS.registerSimpleBlockItem(COOLER);
     public static final DeferredItem<BlockItem> DRY_ITEM = ITEMS.registerSimpleBlockItem(DRY);
@@ -54,13 +66,7 @@ public final class Content {
     public static final DeferredHolder<MobEffect,MobEffect> DRUNK=EFFECTS.register("drunkenness",
         () -> new MobEffect(MobEffectCategory.HARMFUL,0xc2803d) {});
     public static final DeferredHolder<MobEffect,MobEffect> HANGOVER=EFFECTS.register("hangover",
-        () -> new MobEffect(MobEffectCategory.HARMFUL,0x728cae) {}
-            .addAttributeModifier(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED,
-                ResourceLocation.fromNamespaceAndPath(Alconautics.ID,"hangover"),-.12,
-                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
-            .addAttributeModifier(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_SPEED,
-                ResourceLocation.fromNamespaceAndPath(Alconautics.ID,"hangover_fatigue"),-.10,
-                net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        () -> new MobEffect(MobEffectCategory.HARMFUL,0xaa7843) {});
     public static final Map<Drink.Kind, FluidSet> MASH = new EnumMap<>(Drink.Kind.class);
     public static final Map<Drink, FluidSet> VAPOUR = new LinkedHashMap<>(), SPIRITS = new LinkedHashMap<>();
     public static final Map<Drink, DeferredItem<MoonshineItem>> DRINKS = new LinkedHashMap<>();
@@ -118,5 +124,5 @@ public final class Content {
     public static Drink vapour(Fluid fluid) { return VAPOUR.entrySet().stream().filter(e -> e.getValue().matches(fluid)).map(Map.Entry::getKey).findFirst().orElse(null); }
     public static Drink spirit(Fluid fluid) { return SPIRITS.entrySet().stream().filter(e -> e.getValue().matches(fluid)).map(Map.Entry::getKey).findFirst().orElse(null); }
     public static boolean finishedDrink(Fluid fluid) { return spirit(fluid)!=null || TINCTURE_FLUIDS.keySet().stream().anyMatch(set -> set.matches(fluid)); }
-    public static void register(IEventBus bus) { BLOCKS.register(bus); ITEMS.register(bus); BES.register(bus); TYPES.register(bus); FLUIDS.register(bus); EFFECTS.register(bus); }
+    public static void register(IEventBus bus) { BLOCKS.register(bus); ITEMS.register(bus); BES.register(bus); TYPES.register(bus); FLUIDS.register(bus); EFFECTS.register(bus); COMPONENTS.register(bus); }
 }

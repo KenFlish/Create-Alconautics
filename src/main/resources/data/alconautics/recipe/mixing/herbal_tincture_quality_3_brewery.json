@@ -1,0 +1,35 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "brewery"
+    }
+  ],
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "type": "neoforge:tag",
+      "tag": "alconautics:moonshine_quality_3",
+      "amount": 250
+    },
+    {
+      "item": "minecraft:short_grass"
+    },
+    {
+      "item": "minecraft:short_grass"
+    },
+    {
+      "item": "minecraft:short_grass"
+    },
+    {
+      "item": "brewery:hops"
+    }
+  ],
+  "results": [
+    {
+      "id": "alconautics:herbal_tincture_quality_3",
+      "amount": 250
+    }
+  ],
+  "processingTime": 200
+}

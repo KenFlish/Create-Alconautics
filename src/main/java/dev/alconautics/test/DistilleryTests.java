@@ -40,9 +40,9 @@ public class DistilleryTests {
         h.runAtTickTime(30,() -> {
             HeadBE head=h.getBlockEntity(HEAD);
             var lines=new java.util.ArrayList<net.minecraft.network.chat.Component>();head.addToGoggleTooltip(lines,false);
-            h.assertTrue(lines.size()==6 && lines.get(4).getString().isEmpty(),"Status hint must be separated at the bottom");
-            var hint=lines.getLast().getSiblings().getFirst();
-            h.assertTrue(hint.getStyle().getColor().equals(net.minecraft.network.chat.TextColor.fromLegacyFormat(net.minecraft.ChatFormatting.GRAY)),"Bottom hint must be gray");
+            h.assertTrue(lines.size() >= 2 && lines.size() <= 4
+                && lines.stream().noneMatch(line -> line.getString().isBlank()),
+                "Goggles show a compact status without spacer rows");
             h.succeed();
         });
     }

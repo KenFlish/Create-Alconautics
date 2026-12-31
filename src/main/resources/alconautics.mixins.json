@@ -14,7 +14,8 @@
     "TinctureRecipeMixin",
     "VanillaBarrelMixin",
     "TinctureEmptyingMixin",
-    "CreativeTabBannerRowMixin"
+    "CreativeTabBannerRowMixin",
+    "PortionEffectMixin"
   ],
   "client": [
     "TankRendererMixin",

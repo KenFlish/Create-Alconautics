@@ -167,7 +167,7 @@ public class HeadBE extends MachineBE {
             if(isWhistling() && whistleBurst%10==0 && level instanceof net.minecraft.server.level.ServerLevel server)
                 server.sendParticles(new com.simibubi.create.content.kinetics.steamEngine.SteamJetParticleData(.25f),whistlePos.getX()+.5,whistlePos.getY()+.8,whistlePos.getZ()+.5,1,.025,.05,.025,.025);
         }
-        if(level.getGameTime()%20==0) setChanged();
+        if (level.getGameTime() % 4 == 0) changed();
     }
     public float batchFraction() { return (float)batchProgress; }
     public int ticksToRupture() {
@@ -184,7 +184,8 @@ public class HeadBE extends MachineBE {
         whistlePos=worldPosition;
         for (int x=0;x<t.width();x++) for(int z=0;z<t.width();z++) {
             var state=level.getBlockState(t.origin().offset(x,-1,z));
-            if(state.is(AllBlocks.BLAZE_BURNER.get())) {
+            // Power Grid and Electro Energetics expose their heater state through this same Create property.
+            if (state.hasProperty(BlazeBurnerBlock.HEAT_LEVEL)) {
                 HeatLevel h=state.getValue(BlazeBurnerBlock.HEAT_LEVEL);
                 if (h==HeatLevel.SEETHING) superBurners++;
                 else if (h==HeatLevel.KINDLED || h==HeatLevel.FADING) normalBurners++;
@@ -311,16 +312,10 @@ public class HeadBE extends MachineBE {
     }
     @Override public void dropContents() { if(route!=null && !level.isClientSide) route.pressure(level,0); }
     @Override public boolean addToGoggleTooltip(List<Component> out,boolean sneaking) {
-        var t=vessel();
-        line(out,"status_header");
-        float fraction=t==null?0:(float)t.mash().getFluidAmount()/t.mash().getCapacity();
-        out.add(Component.literal("    ").append(Goggles.gauge("mash",Math.clamp((int)Math.ceil(fraction*3),0,3))));
-        var kind=t==null?null:Content.mashKind(t.mash().getFluid().getFluid());
-        out.add(Component.literal("    ").append(Goggles.gauge("heat",heat==0?0:heat+1)));
-        out.add(Component.literal("    ").append(Component.translatable("tooltip.alconautics.kind_label").withStyle(net.minecraft.ChatFormatting.GRAY))
-            .append(Component.translatable("kind.alconautics."+(kind==null?"none":kind.id())).withStyle(net.minecraft.ChatFormatting.WHITE)));
-        out.add(Component.empty());
-        out.add(Component.literal("    ").append(Component.translatable("status.alconautics."+status).withStyle(net.minecraft.ChatFormatting.GRAY)));
+        var vessel = vessel();
+        int mash = vessel == null ? 0 : vessel.mash().getFluidAmount();
+        int capacity = vessel == null ? 0 : vessel.mash().getCapacity();
+        Goggles.tower(out, mash, capacity, heat == 0 ? 0 : heat + 1, batchProgress);
         return true;
     }
     private double legacyProgress(int ticks) {

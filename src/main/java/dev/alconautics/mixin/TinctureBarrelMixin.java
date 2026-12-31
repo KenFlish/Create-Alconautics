@@ -17,16 +17,11 @@ public abstract class TinctureBarrelMixin extends BlockEntity {
     @Shadow @Final private long[] storedAt;
     protected TinctureBarrelMixin(BlockEntityType<?> type,BlockPos pos,BlockState state) { super(type,pos,state); }
 
-    private static final long ALCONAUTICS_MOONSHINE_TICKS=24000;
+    private static final long ALCONAUTICS_MOONSHINE_TICKS=Drink.BARREL_AGING_TICKS;
 
     private static Drink alconautics$agedDrink(ItemStack stack) {
         if (!(stack.getItem() instanceof MoonshineItem moonshine)) return null;
-        var drink=moonshine.drink;
-        return switch (drink.variant()) {
-            case NORMAL -> Drink.of(Drink.Kind.GRAIN,Drink.Variant.STRONG);
-            case LONG -> Drink.of(Drink.Kind.GRAIN,Drink.Variant.AGED);
-            default -> null;
-        };
+        return moonshine.drink.matured();
     }
 
     @Inject(method="canAge",at=@At("HEAD"),cancellable=true)

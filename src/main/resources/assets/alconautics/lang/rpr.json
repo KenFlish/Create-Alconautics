@@ -91,6 +91,8 @@
   "drink_kind.alconautics.grain": "Зерновой",
   "kind.alconautics.grain": "Зерновая",
   "jei.alconautics.distilling": "Перегонка и охлажденіе",
+  "jei.alconautics.aging": "Выдержка въ бочкѣ",
+  "jei.alconautics.aging_time": "1 игровой день",
   "jei.alconautics.condensing": "Конденсація",
   "jei.alconautics.heat": "Обычный нагрѣвъ",
   "jei.alconautics.superheat": "Супернагрѣвъ",
@@ -166,5 +168,6 @@
   "effect.alconautics.drunkenness": "Опьянение",
   "effect.alconautics.hangover": "Похмелье",
   "advancement.alconautics.root": "Create: Alconautics",
-  "advancement.alconautics.root.desc": "Постройте медную винокурню"
+  "advancement.alconautics.root.desc": "Постройте медную винокурню",
+  "goggles.alconautics.progress": "Ходъ"
 }

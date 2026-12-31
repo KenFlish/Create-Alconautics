@@ -1,44 +1,110 @@
 package dev.alconautics.client;
 
+import dev.alconautics.Alcohol;
 import dev.alconautics.Alconautics;
 import dev.alconautics.Content;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 
-@EventBusSubscriber(modid=Alconautics.ID,value=Dist.CLIENT)
+@EventBusSubscriber(modid = Alconautics.ID, value = Dist.CLIENT)
 public final class AlcoholCamera {
-    private static float strength;
+    private static final float SPRINT_FORWARD = .8f;
+    private static LocalPlayer cameraPlayer;
     private static double previousTime;
-    private static net.minecraft.client.player.LocalPlayer previousPlayer;
+    private static float sway;
 
-    @SubscribeEvent public static void camera(ViewportEvent.ComputeCameraAngles event) {
-        var minecraft=Minecraft.getInstance();
-        var player=minecraft.player;
-        if (player == null || event.getCamera().getEntity() != player) {
-            previousPlayer = null;
+    @SubscribeEvent
+    public static void camera(ViewportEvent.ComputeCameraAngles event) {
+        var minecraft = Minecraft.getInstance();
+        var player = minecraft.player;
+        if (player == null || player.isSpectator() || event.getCamera().getEntity() != player) {
+            cameraPlayer = null;
             return;
         }
-        var drunkenness=player.getEffect(Content.DRUNK);
-        double time=player.tickCount+event.getPartialTick();
-        if (player != previousPlayer) {
-            previousPlayer = player;
+
+        double time = player.tickCount + event.getPartialTick();
+        if (player != cameraPlayer) {
+            cameraPlayer = player;
             previousTime = time;
-            strength = 0;
+            sway = 0;
         }
-        float target = drunkenness == null ? 0 : Math.min(1, (drunkenness.getAmplifier() + 1) / 7f);
-        // Native nausea can distort the same view. Blend down the sway while it is active.
-        if (player.hasEffect(MobEffects.CONFUSION)) target *= .58f;
-        double elapsed=Mth.clamp(time-previousTime,0,1);
-        previousTime=time;
-        strength+=(target-strength)*(float)(1-Math.exp(-elapsed*.075));
-        float scale=strength*minecraft.options.screenEffectScale().get().floatValue();
-        event.setRoll(event.getRoll()+(float)Math.sin(time*.085)*5*scale);
-        event.setPitch(event.getPitch()+(float)Math.sin(time*.115+.8)*1.8f*scale);
-        event.setYaw(event.getYaw()+(float)Math.sin(time*.071)*2.3f*scale);
+
+        float target = Math.max(drunkLevel(player) / 10f, player.hasEffect(Content.HANGOVER) ? .16f : 0);
+        if (player.hasEffect(MobEffects.CONFUSION)) {
+            target *= .55f;
+        }
+        double elapsed = Mth.clamp(time - previousTime, 0, 1);
+        previousTime = time;
+        sway += (target - sway) * (float) (1 - Math.exp(-elapsed * .12));
+        float scale = minecraft.options.screenEffectScale().get().floatValue();
+        float roll = (float) (7 * drift(time) + 1.5 * Math.sin(time * .21));
+        event.setRoll(event.getRoll() + roll * sway * scale);
+    }
+
+    @SubscribeEvent
+    public static void stagger(MovementInputUpdateEvent event) {
+        var minecraft = Minecraft.getInstance();
+        var player = minecraft.player;
+        if (player == null || event.getEntity() != player || minecraft.screen != null
+                || player.isSpectator() || player.isPassenger() || !player.onGround()
+                || player.isInWater() || player.onClimbable() || player.getAbilities().flying
+                || player.isFallFlying()) {
+            return;
+        }
+        var input = event.getInput();
+        float forward = input.forwardImpulse;
+        float left = input.leftImpulse;
+        int level = drunkLevel(player);
+        float hangoverAngle = player.hasEffect(Content.HANGOVER) ? 6 : 0;
+        float maxAngle = Math.max(hangoverAngle, Math.max(0, level - 3) * 5f);
+        if (maxAngle == 0 || (forward == 0 && left == 0)) {
+            return;
+        }
+
+        float brace = input.shiftKeyDown ? .25f : 1f;
+        float angle = (float) (maxAngle * brace * drift(player.tickCount) * Mth.DEG_TO_RAD);
+        angle = preserveSprintInput(forward, left, angle);
+        float cos = (float) Math.cos(angle);
+        float sin = (float) Math.sin(angle);
+        // Rotate the input vector without scaling its length.
+        input.forwardImpulse = forward * cos - left * sin;
+        input.leftImpulse = left * cos + forward * sin;
+
+        if (level >= 6 && minecraft.options.getCameraType().isFirstPerson() && !hasNativeTipsyAim(player)) {
+            float screenScale = minecraft.options.screenEffectScale().get().floatValue();
+            double yawDelta = drift(player.tickCount) - drift(player.tickCount - 1);
+            player.turn(yawDelta * (level - 5) * brace * screenScale / .15, 0);
+        }
+    }
+
+    private static float preserveSprintInput(float forward, float left, float angle) {
+        if (forward < SPRINT_FORWARD) {
+            return angle;
+        }
+        // Vanilla starts and maintains sprinting only above a forward-input threshold.
+        double heading = Math.atan2(left, forward);
+        double limit = Math.acos(SPRINT_FORWARD / Math.hypot(forward, left));
+        double maxHeading = Math.max(Math.abs(heading), limit - .0001);
+        return (float) (Mth.clamp(heading + angle, -maxHeading, maxHeading) - heading);
+    }
+
+    private static int drunkLevel(LocalPlayer player) {
+        var effect = player.getEffect(Content.DRUNK);
+        return effect == null ? 0 : Math.min(10, effect.getAmplifier() + 1);
+    }
+
+    private static double drift(double time) {
+        return .78 * Math.sin(time * .117) + .22 * Math.sin(time * .239 + .7);
+    }
+
+    private static boolean hasNativeTipsyAim(LocalPlayer player) {
+        return Alcohol.hasForeignEffect(player, Alcohol.TIPSY);
     }
 }

@@ -3,7 +3,7 @@ plugins {
     id 'net.neoforged.moddev' version '2.0.148'
 }
 group = 'dev.alconautics'
-version = '2.1.3-beta'
+version = '2.2.1'
 base { archivesName = 'create-alconautics' }
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 repositories { mavenCentral() }
@@ -36,6 +36,10 @@ neoForge {
                 systemProperty 'alconautics.jeiCheck', 'true'
                 gameDirectory = project.file(project.hasProperty('noLetsDo') || project.hasProperty('alcoholCompat')
                     ? 'run/standalone-client' : 'run-visual')
+            }
+            if (project.hasProperty('shotCheck')) {
+                systemProperty 'alconautics.shotCheck', 'true'
+                gameDirectory = project.file('run-visual')
             }
             if (project.hasProperty('bottleCheck')) {
                 systemProperty 'alconautics.bottleCheck', 'true'

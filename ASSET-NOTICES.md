@@ -28,4 +28,4 @@ The effect icons were supplied by the user. The growth icon is retained as `art/
 
 No film music, instrumental extraction, or music disc is included in this version. The previously bundled recording was removed pending permission from the rights holders.
 
-Alconautics reads the optional installed Aeronautics levitite animation into the client atlas and adjusts its color and alpha. The mod JAR ships its own fallback sprites. The inline Dry Chamber comes from the supplied `dry_inline.bbmodel`.
+Alconautics recolors the installed Aeronautics levitite animation at runtime when its textures are available. The JAR contains the original translucent white moonshine fallback sprite. The inline Dry Chamber comes from the supplied `dry_inline.bbmodel`.

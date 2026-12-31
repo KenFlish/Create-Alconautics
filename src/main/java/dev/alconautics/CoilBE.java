@@ -111,8 +111,9 @@ public final class CoilBE extends CoolerBE {
 
     @Override public boolean addToGoggleTooltip(List<Component> tooltip,boolean sneaking) {
         var base=bottom();
-        return base!=null && base.statusTooltip(tooltip,sneaking);
+        if (base == null) return false;
+        Goggles.title(tooltip, "goggles.alconautics.condenser");
+        base.addCondenserDetails(tooltip, sneaking);
+        return true;
     }
-
-    private boolean statusTooltip(List<Component> tooltip,boolean sneaking) { return super.addToGoggleTooltip(tooltip,sneaking); }
 }

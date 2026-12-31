@@ -17,16 +17,30 @@ import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 public final class Alcohol {
     public static final ResourceLocation BREWERY=ResourceLocation.parse("brewery:drunk");
     public static final ResourceLocation TIPSY=ResourceLocation.parse("brewinandchewin:tipsy");
-    private static final TagKey<Item> TAVERN_DRINKS=TagKey.create(Registries.ITEM,
+    static final TagKey<Item> TAVERN_DRINKS=TagKey.create(Registries.ITEM,
         ResourceLocation.fromNamespaceAndPath(Alconautics.ID,"tavern_alcohol"));
     private static final String DOSE="AlconauticsDose", NEXT="AlconauticsDoseNext";
+    private static final String FRACTION="AlconauticsDoseFraction";
     private static final String PEAK="AlconauticsDosePeak", HAD_TIPSY="AlconauticsHadTipsy";
     private static final String NEXT_NAUSEA = "AlconauticsNextOwnNausea";
     private static final int STEP_TIME=1200, MAX=10, HEAVY_LEVEL=6;
-    private static final int NAUSEA_LEVEL = 7, NAUSEA_INTERVAL = 900, NAUSEA_DURATION = 140;
+    private static final int NAUSEA_LEVEL = 7;
 
     public static int level(LivingEntity entity) {
         return entity.getPersistentData().getInt(DOSE);
+    }
+
+    private static int points(LivingEntity entity) {
+        return level(entity) * 4 + entity.getPersistentData().getInt(FRACTION);
+    }
+
+    private static void setPoints(LivingEntity entity, int points) {
+        entity.getPersistentData().putInt(DOSE, points / 4);
+        entity.getPersistentData().putInt(FRACTION, points % 4);
+    }
+
+    private static int visibleLevel(int points) {
+        return (points + 3) / 4;
     }
 
     public static boolean hasForeignEffect(LivingEntity entity,ResourceLocation key) {
@@ -37,8 +51,9 @@ public final class Alcohol {
         if (entity.level().isClientSide || dose<=0) return;
         var data=entity.getPersistentData();
         int before=level(entity);
-        int after=Math.min(MAX,before+dose);
-        data.putInt(DOSE,after);
+        int updated = Math.min(MAX * 4, points(entity) + dose * PouredDrinks.pointsPerDose(entity));
+        int after = updated / 4;
+        setPoints(entity, updated);
         data.putLong(NEXT,entity.level().getGameTime()+STEP_TIME);
         if (after >= HEAVY_LEVEL) {
             data.putInt(PEAK, Math.max(after, data.getInt(PEAK)));
@@ -48,44 +63,49 @@ public final class Alcohol {
                     entity.addEffect(new MobEffectInstance(MobEffects.BLINDNESS,65,0,false,false));
             }
         }
-        updateEffect(entity, after);
+        updateEffect(entity, visibleLevel(updated));
     }
 
     public static void sober(LivingEntity entity,int amount) {
         if (entity.level().isClientSide) return;
         var data=entity.getPersistentData();
         int before=level(entity);
-        int after=Math.max(0,before-amount);
+        int updated = Math.max(0, points(entity) - amount * 4);
+        int after=updated / 4;
         if (before >= HEAVY_LEVEL && after < HEAVY_LEVEL && after > 0) {
             int peak = Math.max(before, data.getInt(PEAK));
             int duration = 3600 + 600 * (peak - HEAVY_LEVEL);
             entity.addEffect(new MobEffectInstance(Content.HANGOVER, duration, 0));
             data.remove(PEAK);
         }
-        data.putInt(DOSE,after);
-        updateEffect(entity, after);
-        if (after > 0) return;
+        setPoints(entity, updated);
+        updateEffect(entity, visibleLevel(updated));
+        if (updated > 0) return;
         data.remove(DOSE);
+        data.remove(FRACTION);
         data.remove(NEXT);
         data.remove(PEAK);
         data.remove(NEXT_NAUSEA);
     }
 
     public static void tick(LivingEntity entity) {
-        int before=level(entity);
+        int before=points(entity);
         if (before==0) return;
         var data=entity.getPersistentData();
         long now=entity.level().getGameTime();
         if (now>=data.getLong(NEXT)) {
             sober(entity,1);
-            if (before>1) data.putLong(NEXT,now+STEP_TIME);
+            if (before>4) data.putLong(NEXT,now+STEP_TIME);
         }
         int current = level(entity);
-        updateEffect(entity, current);
+        updateEffect(entity, visibleLevel(points(entity)));
         if (current >= NAUSEA_LEVEL && now >= data.getLong(NEXT_NAUSEA)
                 && !entity.hasEffect(MobEffects.CONFUSION)) {
-            entity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, NAUSEA_DURATION, 0, false, false));
-            data.putLong(NEXT_NAUSEA, now + NAUSEA_INTERVAL);
+            int severity = Math.clamp(current - NAUSEA_LEVEL, 0, MAX - NAUSEA_LEVEL);
+            int duration = 240 + severity * 90;
+            int interval = 780 - severity * 70;
+            entity.addEffect(new MobEffectInstance(MobEffects.CONFUSION, duration, severity >= 2 ? 1 : 0, false, false));
+            data.putLong(NEXT_NAUSEA, now + interval);
         }
     }
 
@@ -133,10 +153,14 @@ public final class Alcohol {
         boolean curedTipsy = isMilkBottle(used.getItem()) && entity.getPersistentData().getBoolean(HAD_TIPSY)
             && !hasForeignEffect(entity,TIPSY);
         if (used.is(Items.MILK_BUCKET) || curedTipsy) {
-            sober(entity,MAX);
-            entity.removeEffect(Content.HANGOVER);
+            clear(entity);
         }
         entity.getPersistentData().remove(HAD_TIPSY);
+    }
+
+    static void clear(LivingEntity entity) {
+        sober(entity,MAX);
+        entity.removeEffect(Content.HANGOVER);
     }
 
     private static boolean isMilkBottle(Item item) {

@@ -43,6 +43,11 @@ Use moonshine as fuel for the Chemical Sprayer.
 ### Just Enough Items
 
 Browse distillation and cooling together in JEI: mash goes in, moonshine comes out, with a preview of the complete apparatus.
+The Barrel Aging category shows both ways to raise moonshine quality in a vanilla barrel.
+
+### Kaleidoscope Tavern
+
+Fill a Tavern barrel with 4,000 mB of regular or herb-treated moonshine. After brewing, dispense it into glass bottles with the Tavern tap. Regular moonshine becomes strong, and herb-treated moonshine becomes aged. Either result can be poured into Alconautics shot glasses.
 
 ### Create Big Cannons
 
@@ -61,3 +66,5 @@ Required mods:
 ## Credits
 
 **Concept co-author: SuperSlime87246**
+
+**Fertejast** contributed the barrel-aging JEI category and the Tavern compatibility prototype.

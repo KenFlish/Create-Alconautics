@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "alconautics:item/shot_glass",
+    "layer1": "alconautics:item/shot_glass_fill"
+  }
+}

@@ -130,7 +130,17 @@ public final class DryBE extends MachineBE {
     @Override public boolean interact(Player p,InteractionHand hand) { return InventoryUse.interact(this,items,p,hand,false); }
     @Override public void dropContents() { InventoryUse.drop(this,items); }
     @Override public boolean addToGoggleTooltip(List<Component> t,boolean sneaking) {
-        line(t,"dry"); line(t,"modifier",Component.translatable("modifier.alconautics."+variant().name().toLowerCase(java.util.Locale.ROOT))); line(t,"credit",credit); return true;
+        Goggles.title(t, "goggles.alconautics.dry");
+        boolean hasHerbs = false;
+        for (int slot = 0; slot < items.getSlots(); slot++) {
+            var herb = items.getStackInSlot(slot);
+            if (herb.isEmpty()) continue;
+            hasHerbs = true;
+            Goggles.value(t, "herbs", herb.getHoverName().copy().append(" ×" + herb.getCount()));
+        }
+        if (!hasHerbs && credit <= 0) Goggles.status(t, "goggles.alconautics.passthrough", false);
+        if (credit > 0) Goggles.value(t, "treatment_left", Component.literal(credit + " mB"));
+        return true;
     }
     @Override protected void write(CompoundTag tag,HolderLookup.Provider r,boolean packet) { super.write(tag,r,packet); tag.put("Items",items.serializeNBT(r)); tag.put("TreatedVapour",treatedVapour.writeToNBT(r,new CompoundTag())); if (inletSide!=null) tag.putString("InletSide",inletSide.getName()); tag.putInt("Credit",credit); tag.putString("Variant",paidVariant.name()); }
     @Override protected void read(CompoundTag tag,HolderLookup.Provider r,boolean packet) {

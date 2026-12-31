@@ -106,6 +106,35 @@ public final class TinctureTests {
         be.takeBottle(0);h.assertTrue(TinctureGeometry.layout(be.getInventory())==0,"Remaining bottle must use the centered single model");h.succeed();
     }
     @GameTest(template="empty",timeoutTicks=20)
+    public static void take_tincture_with_empty_hand(GameTestHelper h) {
+        var player = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
+        for (var facing : Direction.Plane.HORIZONTAL) {
+            var bottles = place(h, Tincture.BERRY);
+            var dandelion = item(Tincture.DANDELION);
+            h.assertTrue(bottles.addBottle(dandelion), "Mixed tinctures must fit");
+            var pos = bottles.getBlockPos();
+            var state = bottles.getBlockState().setValue(BottleBlock.FACING, facing);
+            h.getLevel().setBlockAndUpdate(pos, state);
+            var center = TinctureGeometry.CENTERS[5][0];
+            double x = center[0], z = center[1];
+            for (var direction = Direction.NORTH; direction != facing; direction = direction.getClockWise()) {
+                double previousX = x;
+                x = 1 - z;
+                z = previousX;
+            }
+            var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atLowerCornerOf(pos).add(x, .4, z), Direction.UP, pos, false);
+            state.useWithoutItem(h.getLevel(), player, hit);
+            h.assertTrue(player.getInventory().countItem(dandelion.getItem()) == 1,
+                "Taking a bottle by hand must give the selected tincture once");
+            h.assertTrue(bottles.getInventory().getFirst().is(item(Tincture.BERRY).getItem())
+                && bottles.getInventory().get(1).isEmpty(), "Taking a tincture must preserve the other bottle");
+            player.getInventory().clearContent();
+        }
+        h.succeed();
+    }
+
+    @GameTest(template="empty",timeoutTicks=20)
     public static void brewery_barrel_tinctures(GameTestHelper h) {
         if (!net.neoforged.fml.ModList.get().isLoaded("brewery")) { h.succeed(); return; }
         var state=net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(ResourceLocation.parse("brewery:barrel_main")).defaultBlockState();
@@ -127,6 +156,28 @@ public final class TinctureTests {
         var beer=net.minecraft.core.registries.BuiltInRegistries.ITEM.stream().filter(i -> i instanceof net.satisfy.brewery.core.item.DrinkBlockItem).findFirst().orElseThrow().getDefaultInstance();
         net.satisfy.brewery.core.item.DrinkBlockItem.addQuality(beer,2);h.assertTrue(barrel.insert(beer),"Brewery drinks must still be accepted");
         h.assertTrue(net.satisfy.brewery.core.item.DrinkBlockItem.getQuality(barrel.takeLast())==2,"Brewery beer quality must remain unchanged by tincture integration");
+        h.succeed();
+    }
+    @GameTest(template="empty",timeoutTicks=20)
+    public static void brewery_barrel_matures_moonshine(GameTestHelper h) {
+        if (!net.neoforged.fml.ModList.get().isLoaded("brewery")) { h.succeed(); return; }
+        var state = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+            .get(ResourceLocation.parse("brewery:barrel_main")).defaultBlockState();
+        var barrel = new net.satisfy.brewery.core.block.entity.BigBarrelBlockEntity(h.absolutePos(POS), state);
+        barrel.setLevel(h.getLevel());
+        var young = Content.DRINKS.get(Drink.of(Drink.Kind.GRAIN, Drink.Variant.LONG)).get();
+        var aged = Content.DRINKS.get(Drink.of(Drink.Kind.GRAIN, Drink.Variant.AGED)).get();
+        h.assertTrue(barrel.insert(young.getDefaultInstance()), "Brewery's barrel must accept quality II moonshine");
+        var registries = h.getLevel().registryAccess();
+        var saved = barrel.saveWithFullMetadata(registries);
+        long readyAt = h.getLevel().getGameTime() - Drink.BARREL_AGING_TICKS;
+        saved.putLongArray("StoredAt", new long[] {readyAt + 1});
+        barrel.loadWithComponents(saved, registries);
+        h.assertTrue(barrel.takeLast().is(young), "Moonshine must stay at quality II before a full day");
+        saved.putLongArray("StoredAt", new long[] {readyAt});
+        barrel.loadWithComponents(saved, registries);
+        h.assertTrue(barrel.getAgingPercent(0) == 100 && barrel.takeLast().is(aged),
+            "Brewery's barrel must give quality III after one full day");
         h.succeed();
     }
     @GameTest(template="empty",timeoutTicks=20)

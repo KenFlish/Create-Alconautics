@@ -1,0 +1,6 @@
+{
+  "parent": "alconautics:block/shot_liquid",
+  "textures": {
+    "liquid": "alconautics:block/shot_fill_herbal"
+  }
+}

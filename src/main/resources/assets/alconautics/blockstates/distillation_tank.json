@@ -105,6 +105,16 @@
       "apply": {
         "model": "alconautics:block/distillation_tank_bands_narrow_single"
       }
+    },
+    {
+      "when": {
+        "top": "false",
+        "bottom": "false",
+        "width": "1"
+      },
+      "apply": {
+        "model": "alconautics:block/distillation_tank_bands_narrow_middle"
+      }
     }
   ]
 }

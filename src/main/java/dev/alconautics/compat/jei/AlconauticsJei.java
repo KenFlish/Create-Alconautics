@@ -39,19 +39,26 @@ public final class AlconauticsJei implements IModPlugin {
     }
     @Override public void onRuntimeUnavailable() { runtime=null; }
     public record Distilling(Drink drink) {}
+    public record Aging(Drink input, Drink output) {}
+    public static final RecipeType<Aging> AGING=RecipeType.create(Alconautics.ID,"barrel_aging",Aging.class);
     public static final RecipeType<Distilling> DISTILLING=RecipeType.create(Alconautics.ID,"distilling",Distilling.class);
     @Override public ResourceLocation getPluginUid() { return ResourceLocation.fromNamespaceAndPath(Alconautics.ID,"jei"); }
     @Override public void registerCategories(IRecipeCategoryRegistration registration) {
         var gui=registration.getJeiHelpers().getGuiHelper();
-        registration.addRecipeCategories(new DistillingCategory(gui));
+        registration.addRecipeCategories(new DistillingCategory(gui),new BarrelAgingCategory(gui));
     }
     @Override public void registerRecipes(IRecipeRegistration registration) {
         var distilling=new ArrayList<Distilling>();
         distilling.add(new Distilling(Drink.of(Drink.Kind.GRAIN,Drink.Variant.NORMAL)));
         registration.addRecipes(DISTILLING,distilling);
+        registration.addRecipes(AGING, List.of(Drink.Variant.NORMAL, Drink.Variant.LONG).stream()
+            .map(variant -> Drink.of(Drink.Kind.GRAIN, variant))
+            .map(drink -> new Aging(drink, drink.matured()))
+            .toList());
     }
     @Override public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
         registration.addRecipeCatalysts(DISTILLING,Content.CONTROLLER.get(),AllBlocks.FLUID_TANK.get());
+        registration.addRecipeCatalysts(AGING,net.minecraft.world.level.block.Blocks.BARREL);
     }
 }
 

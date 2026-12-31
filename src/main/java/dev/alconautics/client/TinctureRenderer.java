@@ -34,7 +34,7 @@ final class TinctureRenderer {
         for (int part=0;part<centers.length;part++) {
             var center=centers[part];
             int slot=TinctureGeometry.slot(items,layout,part);
-            var item=items.get(slot).getItem();
+            var item=items.get(slot);
             pose.pushPose();
             pose.translate(center[0]-.5,0,center[1]-.5);
             BottleWobble.apply(pose,bottles,slot,partial);

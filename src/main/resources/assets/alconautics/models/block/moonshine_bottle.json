@@ -1,6 +1,6 @@
 {
   "textures": {
-    "particle": "alconautics:block/moonshine_bottle_single_0"
+    "particle": "alconautics:block/bottle_shards"
   },
   "elements": []
 }
